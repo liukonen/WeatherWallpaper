@@ -19,7 +19,6 @@ namespace WeatherDesktop.Services.External
         const int UpdateInterval = 60;
         private string httpResponseHourly;
         private string httpResponseDaily;
-        //private string _errors;
         private DateTime LastUpdated = DateTime.MinValue;
         Tuple<double, double> LatLong;
         private Exception _ThrownException = null;

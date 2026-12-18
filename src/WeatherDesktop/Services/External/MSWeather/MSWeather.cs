@@ -38,7 +38,7 @@ namespace WeatherDesktop.Services.External.MSWeather
 
         public MenuItem[] SettingsItems() => new List<MenuItem>
             { ZipcodeHandler.ZipMenuItem}.ToArray();
-        
+
 
         #endregion
 
@@ -51,8 +51,8 @@ namespace WeatherDesktop.Services.External.MSWeather
         public void Load()
         {
             var zipcode = ZipcodeHandler.Rawzip;
-            if (string.IsNullOrWhiteSpace(zipcode) 
-                || !int.TryParse(zipcode, out _)) 
+            if (string.IsNullOrWhiteSpace(zipcode)
+                || !int.TryParse(zipcode, out _))
                 ZipcodeHandler.ChangeZipClick(new object(), new EventArgs());
             _zipcode = ZipcodeHandler.Rawzip;
             Invoke();
@@ -98,8 +98,8 @@ namespace WeatherDesktop.Services.External.MSWeather
 
         public string LiveCall(string zipcode, int CacheTimeout)
         {
-            if (MemCacheHandler.Instance.Exists(this.GetType().Name))  return MemCacheHandler.Instance.GetItem<string>(this.GetType().Name); 
-            var webresponse =  WebHandler.Instance.CallSite(string.Format(c_URL, zipcode.ToString()));
+            if (MemCacheHandler.Instance.Exists(this.GetType().Name)) return MemCacheHandler.Instance.GetItem<string>(this.GetType().Name);
+            var webresponse = WebHandler.Instance.CallSite(string.Format(c_URL, zipcode.ToString()));
             MemCacheHandler.Instance.SetItem(this.GetType().Name, webresponse, CacheTimeout);
             return webresponse;
         }
@@ -157,7 +157,7 @@ namespace WeatherDesktop.Services.External.MSWeather
                             return new Geography(lat, lng);
                     }
             }
-            return new Geography(0,0);
+            return new Geography(0, 0);
         }
 
         #endregion
@@ -284,13 +284,13 @@ namespace WeatherDesktop.Services.External.MSWeather
             }.CompileDebug();
         }
 
-        public double Latitude() => geography.Latitude; 
+        public double Latitude() => geography.Latitude;
 
-        public double Longitude() => geography.Longitude; 
+        public double Longitude() => geography.Longitude;
 
 
         public bool worked() => (geography.Latitude != 0 && geography.Longitude != 0);
-        
+
 
         #endregion
     }

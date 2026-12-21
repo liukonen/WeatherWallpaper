@@ -9,8 +9,9 @@
     <RootNamespace>WeatherDesktop</RootNamespace>
     <AssemblyName>WeatherDesktop</AssemblyName>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <RuntimeIdentifiers>win</RuntimeIdentifiers>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <StartupObject>WeatherDesktop.MainApp</StartupObject>
+    <StartupObject>WeatherDesktop.App.Program</StartupObject>
     <SignAssembly>false</SignAssembly>
     <DelaySign>False</DelaySign>
     <RunPostBuildEvent>OnBuildSuccess</RunPostBuildEvent>
@@ -76,7 +77,7 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|AnyCPU'">
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Optimize>false</Optimize>
-    <RunCodeAnalysis>true</RunCodeAnalysis>
+    <RunCodeAnalysis>false</RunCodeAnalysis>
     <CodeAnalysisIgnoreGeneratedCode>false</CodeAnalysisIgnoreGeneratedCode>
     <Prefer32Bit>false</Prefer32Bit>
     <CodeAnalysisRuleSet>BasicDesignGuidelineRules.ruleset</CodeAnalysisRuleSet>
@@ -110,17 +111,16 @@
     <ManifestKeyFile>WeatherDesktop_TemporaryKey.pfx</ManifestKeyFile>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
+  </ItemGroup>
+  <ItemGroup>
     <Reference Include="Microsoft.CSharp">
       <RequiredTargetFramework>4.0</RequiredTargetFramework>
     </Reference>
     <Reference Include="Microsoft.VisualBasic">
       <RequiredTargetFramework>4.0</RequiredTargetFramework>
     </Reference>
-    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
-      <HintPath>..\packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
-    </Reference>
     <Reference Include="System" />
-    <Reference Include="System.ComponentModel.Composition" />
     <Reference Include="System.Configuration">
       <RequiredTargetFramework>4.0</RequiredTargetFramework>
     </Reference>
@@ -133,79 +133,16 @@
     <Reference Include="System.IO.Compression.FileSystem" />
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Runtime.Caching" />
-    <Reference Include="System.Runtime.InteropServices.RuntimeInformation, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Runtime.InteropServices.RuntimeInformation.4.3.0\lib\net45\System.Runtime.InteropServices.RuntimeInformation.dll</HintPath>
-    </Reference>
+    <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Security" />
     <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
     <Reference Include="System.Xml.Linq" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="GlobalSuppressions.cs" />
-    <Compile Include="InternalService\Mock_SunRiseSet.cs" />
-    <Compile Include="InternalService\Mock_Weather.cs" />
-    <Compile Include="Properties\Menu.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>Menu.resx</DependentUpon>
-    </Compile>
-    <Compile Include="Properties\Messages.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>Messages.resx</DependentUpon>
-    </Compile>
-    <Compile Include="Properties\Prompts.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>Prompts.resx</DependentUpon>
-    </Compile>
-    <Compile Include="Properties\Resources.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>Resources.resx</DependentUpon>
-    </Compile>
-    <Compile Include="Properties\Settings.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTimeSharedInput>True</DesignTimeSharedInput>
-      <DependentUpon>Settings.settings</DependentUpon>
-    </Compile>
-    <Compile Include="MainApp.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Properties\Titles.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>Titles.resx</DependentUpon>
-    </Compile>
-    <Compile Include="Properties\Warnings.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>Warnings.resx</DependentUpon>
-    </Compile>
-    <Compile Include="Services\External\MSWeather\MSWeather.cs" />
-    <Compile Include="Services\External\OpenWeather\Objects\Clouds.cs" />
-    <Compile Include="Services\External\OpenWeather\Objects\Coord.cs" />
-    <Compile Include="Services\External\OpenWeather\Objects\Main.cs" />
-    <Compile Include="Services\External\OpenWeather\Objects\OpenWeatherMapObject.cs" />
-    <Compile Include="Services\External\OpenWeather\Objects\Sys.cs" />
-    <Compile Include="Services\External\OpenWeather\Objects\Weather.cs" />
-    <Compile Include="Services\External\OpenWeather\Objects\Wind.cs" />
-    <Compile Include="Services\External\OpenWeather\OpenWEatherAPIBase.cs" />
-    <Compile Include="Services\External\OpenWeather\OpenWeatherAPISRS.cs" />
-    <Compile Include="Services\External\OpenWeather\OpenWeatherLatLong.cs" />
-    <Compile Include="Services\External\OpenWeather\OpenWeatherMap.cs" />
-    <Compile Include="Services\External\SunRiseSet\Results.cs" />
-    <Compile Include="Services\External\SunRiseSet\SunRiseSet.cs" />
-    <Compile Include="Services\External\SunRiseSet\SunRiseSetObject.cs" />
-    <Compile Include="Services\Internal\SystemLatLong.cs" />
-    <Compile Include="Services\Internal\SunRiseSetCalc.cs" />
-    <Compile Include="Services\External\Gov3\Weather_Gov3.cs" />
-    <Compile Include="Share\ErrorHandler.cs" />
-    <Compile Include="Share\Geography.cs" />
-    <Compile Include="Share\IconHandler.cs" />
-    <Compile Include="Share\themeHandler.cs" />
-    <Compile Include="Share\WallpaperChanger.cs" />
+    <Compile Include="**\*.cs" Exclude="bin\**;obj\**" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="MainApp.resx">
@@ -228,6 +165,14 @@
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
       <SubType>Designer</SubType>
     </EmbeddedResource>
+    <EmbeddedResource Include="Properties\SharedResources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>SharedResources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Infrastructure\Resources\ZipCodeItems.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>ZipCodeItems.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
     <EmbeddedResource Include="Properties\Titles.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Titles.Designer.cs</LastGenOutput>
@@ -239,13 +184,12 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />
-    <None Include="packages.config" />
     <None Include="Properties\app.manifest" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
-    <None Include="Services\resources\us-zip-code-latitude-and-longitude.csv">
+    <None Include="Infrastructure\Resources\us-zip-code-latitude-and-longitude.csv">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>
@@ -285,16 +229,6 @@
       <ProductName>.NET Framework 3.5 SP1</ProductName>
       <Install>false</Install>
     </BootstrapperPackage>
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\Internal.flatfile\Internal.flatfile.csproj">
-      <Project>{fc877f00-d9c9-406c-a603-2ebfe0de13c7}</Project>
-      <Name>Internal.flatfile</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\WeatherDesktop.Shared\WeatherDesktop.Shared.csproj">
-      <Project>{ad39a03f-e078-4172-a97d-3efd54e1ed81}</Project>
-      <Name>WeatherDesktop.Shared</Name>
-    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

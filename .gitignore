@@ -297,3 +297,5 @@ __pycache__/
 /Plugins/Internal.flatfile/bin/Debug
 
 *.vs
+tests/WeatherDesktop.UnitTests/bin/
+tests/WeatherDesktop.UnitTests/obj/

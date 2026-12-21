@@ -1,0 +1,1 @@
+namespace WeatherDesktop.Domain.Contracts { public interface ISunRiseSetInterface : ISharedInterface { } }

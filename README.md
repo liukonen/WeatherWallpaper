@@ -1,17 +1,17 @@
 # WeatherWallpaper
 
-Tags: `C#` `WinForms` `MEF Plugin Architecture` `Windows Registry` `REST APIs`
+Tags: `C#` `.NET Framework 4.8` `WinForms` `Built-in Provider Registry` `REST APIs`
 
-## Dynamic Wallpaper Daemon with Weather Awareness and Plugin Architecture
+## Dynamic Wallpaper Daemon with Weather Awareness
 
 ### Context/Story
 
-WeatherWallpaper was created to transform static desktop wallpapers into dynamic, weather-responsive visuals. This project addresses the limitation of traditional desktop backgrounds by making them reactive to live weather data and the time of day. Originally relying on a single weather source (Yahoo), the system evolved to support multiple weather providers (NOAA, Microsoft Weather, OpenWeather) to ensure robustness and eliminate single-point failures. The plugin model allows developers to contribute new weather sources or sunrise/sunset implementations without forking the project.
+WeatherWallpaper was created to transform static desktop wallpapers into dynamic, weather-responsive visuals. The app uses an explicit registry of built-in weather, location, and sunrise/sunset providers. New built-in providers are added to that list; runtime plugin discovery is not enabled.
 
 ### Architecture & Decisions
 
-- **MEF (Managed Extensibility Framework):** Enables lazy composition of weather and sunrise/sunset providers. Plugins load only when needed, ensuring zero coupling between the core and implementations.
-- **Multi-source weather resilience:** Integrates with three independent REST API providers (NOAA/Gov3, Microsoft Weather, OpenWeather) and gracefully falls back if a source is unreachable.
+- **Explicit provider registry:** `BuiltInProviders` is the authoritative list and factory for shipped providers; services are not discovered by scanning assemblies or plugin folders.
+- **Weather provider fallback:** GovWeather3 is the default. OpenWeatherMap can serve as a coordinate-based fallback when an API key is configured. The legacy MSN Weather API is retired and is not registered.
 - **Time-based scheduling:** Uses a 3-second polling loop with per-hour and per-day exclusion masks (BitArray optimization). Users can block updates during business hours or specific weekdays.
 - **System tray integration:** Runs as a quiet notification icon, with zero visual footprint until user interaction.
 - **Windows Registry + P/Invoke:** Utilizes direct registry writes and low-level DLL calls (SystemParametersInfo) for atomic wallpaper changes, avoiding the need for external tools.
@@ -21,7 +21,7 @@ WeatherWallpaper was created to transform static desktop wallpapers into dynamic
 
 - **Day/Night Wallpaper Switching:** Separate imagery for daylight and night hours based on computed sunrise/sunset times.
 - **Weather-Aware Imagery:** Maps current weather conditions (clear, cloudy, rain, snow, etc.) to corresponding wallpaper sets.
-- **Plugin Extensibility:** Developers can implement `ISharedWeatherInterface`, `ISharedSunRiseSetInterface`, or `ILatLongInterface` to add custom providers.
+- **Built-in provider extensibility:** Developers can implement a provider contract and register its factory in `BuiltInProviders`.
 - **Granular Scheduling Control:** Users can exclude specific hours or weekdays from wallpaper updates via BitArray masks.
 - **Configurable Providers:** Users select active weather sources, and the fallback chain executes on failure.
 - **Custom Theme Support:** Load wallpaper themes from compressed archives; zip-based distribution allows easy theme sharing and installation.
@@ -42,8 +42,8 @@ WeatherWallpaper is a dynamic wallpaper daemon that transforms your desktop into
 WeatherWallpaper is built using the following technologies:
 
 - **Frontend:** C#, WinForms
-- **Plugin Architecture:** MEF (Managed Extensibility Framework)
-- **Data Integration:** REST APIs (NOAA, Microsoft Weather, OpenWeather)
+- **Provider Architecture:** Explicit built-in registry
+- **Data Integration:** REST APIs (Weather.gov, OpenWeather, sunrise/sunset)
 - **System Integration:** Windows Registry, P/Invoke for low-level system calls
 - **File Management:** ZipArchiveEntry for custom theme compression and distribution
 

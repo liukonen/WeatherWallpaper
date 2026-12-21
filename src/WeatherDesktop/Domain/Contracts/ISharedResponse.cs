@@ -1,1 +1,0 @@
-namespace WeatherDesktop.Domain.Contracts{public interface ISharedResponse { }}

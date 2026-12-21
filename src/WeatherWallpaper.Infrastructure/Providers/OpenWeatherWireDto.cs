@@ -1,0 +1,34 @@
+using System.Runtime.Serialization;
+
+namespace WeatherWallpaper.Infrastructure.Providers
+{
+    [DataContract]
+    public sealed class OpenWeatherWireDto
+    {
+        [DataMember(Name = "weather")]
+        public OpenWeatherConditionWireDto[]? Weather { get; set; }
+
+        [DataMember(Name = "main")]
+        public OpenWeatherMainWireDto? Main { get; set; }
+
+        [DataMember(Name = "dt")]
+        public long ObservedUnixSeconds { get; set; }
+    }
+
+    [DataContract]
+    public sealed class OpenWeatherConditionWireDto
+    {
+        [DataMember(Name = "id")]
+        public int Id { get; set; }
+
+        [DataMember(Name = "description")]
+        public string? Description { get; set; }
+    }
+
+    [DataContract]
+    public sealed class OpenWeatherMainWireDto
+    {
+        [DataMember(Name = "temp")]
+        public double TemperatureCelsius { get; set; }
+    }
+}

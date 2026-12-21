@@ -1,0 +1,19 @@
+schemaVersion: 1
+id: sample-theme
+name: Sample Theme
+slots:
+  dayNight:
+    day: images/day.png
+    night: images/night.png
+  weather:
+    clear:
+      day: images/clear-day.png
+      night: images/clear-night.png
+    rain:
+      day: images/rain-day.png
+      night: images/rain-night.png
+    snow:
+      day: images/snow-day.png
+      night: images/snow-night.png
+fallbacks:
+  weatherToDayNight: true

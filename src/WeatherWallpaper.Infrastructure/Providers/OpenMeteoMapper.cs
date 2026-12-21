@@ -1,0 +1,75 @@
+using System;
+using System.Collections.Generic;
+using WeatherWallpaper.Contracts.Domain;
+
+namespace WeatherWallpaper.Infrastructure.Providers
+{
+    public static class OpenMeteoMapper
+    {
+        public static WeatherSnapshot Map(OpenMeteoWireDto response, DateTimeOffset fallbackTime)
+        {
+            if (response?.Current == null) throw new FormatException("Open-Meteo did not return current conditions.");
+            var current = response.Current;
+            var utcDate = DateTimeOffset.TryParse(current.Time, System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.AssumeUniversal, out var parsed) ? parsed : fallbackTime;
+            var localDate = utcDate.ToLocalTime();
+            return new WeatherSnapshot(MapCondition(current.WeatherCode), localDate, current.TemperatureCelsius,
+                Description(current.WeatherCode));
+        }
+
+        public static WeatherCondition MapCondition(int code)
+        {
+            if (code == 0 || code == 1) return WeatherCondition.Clear;
+            if (code == 2) return WeatherCondition.PartlyCloudy;
+            if (code == 3) return WeatherCondition.Cloudy;
+            if (code == 45 || code == 48) return WeatherCondition.Fog;
+            if (code >= 51 && code <= 57) return WeatherCondition.Drizzle;
+            if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return WeatherCondition.Rain;
+            if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) return WeatherCondition.Snow;
+            if (code >= 95 && code <= 99) return WeatherCondition.Thunderstorm;
+            return WeatherCondition.Unknown;
+        }
+
+        private static string Description(int code)
+        {
+            switch (code)
+            {
+                case 0: return "Clear sky";
+                case 1: return "Mainly clear";
+                case 2: return "Partly cloudy";
+                case 3: return "Overcast";
+                case 45: case 48: return "Fog";
+                case 51: case 53: case 55: case 56: case 57: return "Drizzle";
+                case 61: case 63: case 65: case 66: case 67: case 80: case 81: case 82: return "Rain";
+                case 71: case 73: case 75: case 77: case 85: case 86: return "Snow";
+                case 95: case 96: case 97: case 99: return "Thunderstorm";
+                default: return "Unknown weather";
+            }
+        }
+
+        public static IEnumerable<WeatherForecast> MapForecast(OpenMeteoWireDto response, DateTimeOffset fallbackTime)
+        {
+            if (response?.Daily == null) throw new FormatException("Open-Meteo did not return daily forecast data.");
+            var daily = response.Daily;
+            if (daily.Time == null || daily.Temperature2mMax == null || daily.Temperature2mMin == null ||
+                daily.Weathercode == null)
+                throw new FormatException("Open-Meteo daily forecast is missing required arrays.");
+
+            var count = Math.Min(daily.Time.Length,
+                Math.Min(daily.Temperature2mMax.Length, Math.Min(daily.Temperature2mMin.Length, daily.Weathercode.Length)));
+
+            for (var i = 0; i < count; i++)
+            {
+                var utcDate = DateTimeOffset.TryParse(daily.Time[i], System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.AssumeUniversal, out var parsed) ? parsed : fallbackTime.AddDays(i);
+                var localDate = utcDate.ToLocalTime();
+                yield return new WeatherForecast(
+                    localDate,
+                    MapCondition(daily.Weathercode[i]),
+                    daily.Temperature2mMax[i],
+                    daily.Temperature2mMin[i],
+                    Description(daily.Weathercode[i]));
+            }
+        }
+    }
+}

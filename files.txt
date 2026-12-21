@@ -1,0 +1,180 @@
+
+    Directory: C:\Users\liuko\projects\github\WeatherWallpaper\src\WeatherWallpaper.Contracts\Abstractions
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/20/2026  7:30 PM            390 IAppSettings.cs
+-a---          12/20/2026  7:30 PM            145 IClock.cs
+-a---          12/20/2026  7:30 PM            147 ILocationConsent.cs
+-a---          12/20/2026  7:30 PM            210 ILocationProvider.cs
+-a---          12/20/2026  7:30 PM            259 IMemoryCache.cs
+-a---          12/20/2026  7:30 PM            261 ISunWindowProvider.cs
+-a---          12/20/2026  7:36 PM            575 IThemeRepository.cs
+-a---          12/20/2026  7:30 PM            143 IWallpaperChanger.cs
+-a---          12/20/2026  7:30 PM            298 IWeatherProvider.cs
+-a---          12/20/2026  7:30 PM            160 IWebClient.cs
+
+    Directory: C:\Users\liuko\projects\github\WeatherWallpaper\src\WeatherWallpaper.Contracts\Domain
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/20/2026  7:30 PM           1188 GeoPoint.cs
+-a---          12/20/2026  7:30 PM            567 SunWindow.cs
+-a---          12/20/2026  7:34 PM            899 ThemeCatalog.cs
+-a---          12/20/2026  7:30 PM           1416 ThemeManifest.cs
+-a---          12/20/2026  7:30 PM           1644 ThemeSlotKey.cs
+-a---          12/20/2026  7:30 PM            139 WallpaperMode.cs
+-a---          12/20/2026  7:30 PM            638 WallpaperRefreshResult.cs
+-a---          12/20/2026  7:30 PM            839 WeatherSnapshot.cs
+
+    Directory: C:\Users\liuko\projects\github\WeatherWallpaper\src\WeatherWallpaper.Contracts\obj\Debug\netstandard2.0
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/20/2026  7:36 PM            208 .NETStandard,Version=v2.0.AssemblyAttributes.cs
+-a---          12/20/2026  9:24 PM           1052 WeatherWallpaper.Contracts.AssemblyInfo.cs
+
+    Directory: C:\Users\liuko\projects\github\WeatherWallpaper\src\WeatherWallpaper.Core\obj\Debug\netstandard2.0
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/20/2026  7:36 PM            208 .NETStandard,Version=v2.0.AssemblyAttributes.cs
+-a---          12/20/2026  9:24 PM           1037 WeatherWallpaper.Core.AssemblyInfo.cs
+
+    Directory: C:\Users\liuko\projects\github\WeatherWallpaper\src\WeatherWallpaper.Core\Services
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/20/2026  7:31 PM           1299 CachingWeatherProvider.cs
+-a---          12/20/2026  7:31 PM           1716 LocationConsentService.cs
+-a---          12/20/2026  7:31 PM           3330 SolarCalculator.cs
+-a---          12/20/2026  7:56 PM           2057 ThemeResolver.cs
+-a---          12/20/2026  7:56 PM           2421 WallpaperRefreshService.cs
+
+    Directory: C:\Users\liuko\projects\github\WeatherWallpaper\src\WeatherWallpaper.Desktop
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/20/2026  9:01 PM           3714 CompositionRoot.cs
+-a---          12/20/2026  7:38 PM           6088 LocationDialog.cs
+-a---          12/20/2026  9:25 PM          17504 MainApp.cs
+-a---          12/20/2026  9:21 PM           1323 Program.cs
+-a---          12/20/2026  7:38 PM           1467 TextPromptDialog.cs
+
+    Directory: C:\Users\liuko\projects\github\WeatherWallpaper\src\WeatherWallpaper.Desktop\obj\Debug\net48
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/20/2026  7:39 PM            210 .NETFramework,Version=v4.8.AssemblyAttributes.cs
+-a---          12/20/2026  9:24 PM           1046 WeatherWallpaper.Desktop.AssemblyInfo.cs
+
+    Directory: C:\Users\liuko\projects\github\WeatherWallpaper\src\WeatherWallpaper.Desktop\Properties
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/20/2026  9:01 PM             97 AssemblyInfo.cs
+
+    Directory: C:\Users\liuko\projects\github\WeatherWallpaper\src\WeatherWallpaper.Infrastructure\Locations
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/20/2026  7:37 PM           1752 FlatFileLocationProvider.cs
+-a---          12/20/2026  9:08 PM           2538 IpLocationProvider.cs
+-a---          12/20/2026  7:50 PM           2509 SystemGeoLocationProvider.cs
+
+    Directory: C:\Users\liuko\projects\github\WeatherWallpaper\src\WeatherWallpaper.Infrastructure\obj\Debug\net48
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/20/2026  7:36 PM            210 .NETFramework,Version=v4.8.AssemblyAttributes.cs
+-a---          12/20/2026  9:24 PM           1067 WeatherWallpaper.Infrastructure.AssemblyInfo.cs
+
+    Directory: C:\Users\liuko\projects\github\WeatherWallpaper\src\WeatherWallpaper.Infrastructure\Providers
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/20/2026  7:55 PM           1645 NoaaMapper.cs
+-a---          12/20/2026  7:55 PM           1747 NoaaWeatherProvider.cs
+-a---          12/20/2026  7:55 PM           1299 NoaaWireDtos.cs
+-a---          12/20/2026  7:33 PM           2353 OpenMeteoMapper.cs
+-a---          12/20/2026  7:33 PM           1561 OpenMeteoWeatherProvider.cs
+-a---          12/20/2026  7:33 PM            616 OpenMeteoWireDto.cs
+-a---          12/20/2026  7:36 PM           1543 OpenWeatherMapper.cs
+-a---          12/20/2026  7:41 PM           1795 OpenWeatherProvider.cs
+-a---          12/20/2026  7:33 PM            875 OpenWeatherWireDto.cs
+-a---          12/20/2026  7:34 PM           1928 SunRiseSetWeatherProvider.cs
+-a---          12/20/2026  7:42 PM           1061 WeatherDescriptionMapper.cs
+
+    Directory: C:\Users\liuko\projects\github\WeatherWallpaper\src\WeatherWallpaper.Infrastructure\Services
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/20/2026  7:41 PM           1219 DpapiProtector.cs
+-a---          12/20/2026  7:32 PM           1451 HttpWebClient.cs
+-a---          12/20/2026  7:39 PM            833 MemoryCacheAdapter.cs
+-a---          12/20/2026  7:32 PM            231 SystemClock.cs
+-a---          12/20/2026  7:42 PM           6810 YamlAppSettingsStore.cs
+
+    Directory: C:\Users\liuko\projects\github\WeatherWallpaper\src\WeatherWallpaper.Infrastructure\Themes
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/20/2026  7:56 PM          11568 FileSystemThemeRepository.cs
+-a---          12/20/2026  9:04 PM          14878 LegacyThemeImporter.cs
+-a---          12/20/2026  7:53 PM           8090 ThemeConfigParser.cs
+-a---          12/20/2026  7:56 PM           1409 ThemeImageValidator.cs
+-a---          12/20/2026  7:49 PM           3558 ZipThemeExporter.cs
+-a---          12/20/2026  7:53 PM           7302 ZipThemeImporter.cs
+
+    Directory: C:\Users\liuko\projects\github\WeatherWallpaper\src\WeatherWallpaper.Infrastructure\Wallpaper
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/20/2026  7:57 PM           3128 Win32WallpaperChanger.cs
+
+    Directory: C:\Users\liuko\projects\github\WeatherWallpaper\tests\WeatherWallpaper.Tests\Core
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/20/2026  7:39 PM           2088 LocationConsentServiceTests.cs
+-a---          12/20/2026  7:39 PM            990 SolarCalculatorTests.cs
+-a---          12/20/2026  7:56 PM           1973 ThemeResolverTests.cs
+-a---          12/20/2026  7:39 PM           4159 WallpaperRefreshServiceTests.cs
+
+    Directory: C:\Users\liuko\projects\github\WeatherWallpaper\tests\WeatherWallpaper.Tests\Desktop
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/20/2026  9:01 PM           2032 DesktopCompositionTests.cs
+
+    Directory: C:\Users\liuko\projects\github\WeatherWallpaper\tests\WeatherWallpaper.Tests\Infrastructure
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/20/2026  9:00 PM           8399 InfrastructureServiceTests.cs
+-a---          12/20/2026  9:09 PM           2351 IpLocationProviderTests.cs
+-a---          12/20/2026  7:43 PM           3171 MapperAndCacheTests.cs
+-a---          12/20/2026  7:55 PM           2271 NoaaMapperTests.cs
+-a---          12/20/2026  7:45 PM           3128 OpenMeteoMapperTests.cs
+-a---          12/20/2026  7:39 PM           2824 ProviderTests.cs
+-a---          12/20/2026  9:04 PM          19126 ThemeImportTests.cs
+
+    Directory: C:\Users\liuko\projects\github\WeatherWallpaper\tests\WeatherWallpaper.Tests\obj\Debug\net48
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/20/2026  7:40 PM            210 .NETFramework,Version=v4.8.AssemblyAttributes.cs
+-a---          12/20/2026  9:29 PM           1080 WeatherWallpaper.Tests.AssemblyInfo.cs
+
+    Directory: C:\Users\liuko\projects\github\WeatherWallpaper\tests\WeatherWallpaper.Tests\TestSupport
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/20/2026  7:51 PM           1066 TestThemes.cs
+
+    Directory: C:\Users\liuko\projects\github\WeatherWallpaper\WeatherDesktop.Tests\obj\Debug
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/19/2026  9:15 PM            210 .NETFramework,Version=v4.8.AssemblyAttributes.cs
+

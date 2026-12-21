@@ -6,30 +6,31 @@ Tags: `C#` `.NET Framework 4.8` `WinForms` `Built-in Provider Registry` `REST AP
 
 ### Context/Story
 
-WeatherWallpaper was created to transform static desktop wallpapers into dynamic, weather-responsive visuals. The app uses an explicit registry of built-in weather, location, and sunrise/sunset providers. New built-in providers are added to that list; runtime plugin discovery is not enabled.
+WeatherWallpaper is a .NET Framework 4.8 tray application with separated contracts, core orchestration, infrastructure, and WinForms composition. Built-in providers are wired explicitly in the Desktop composition root; runtime plugin discovery is not enabled.
 
 ### Architecture & Decisions
 
-- **Explicit provider registry:** `BuiltInProviders` is the authoritative list and factory for shipped providers; services are not discovered by scanning assemblies or plugin folders.
-- **Weather provider fallback:** GovWeather3 is the default. OpenWeatherMap can serve as a coordinate-based fallback when an API key is configured. The legacy MSN Weather API is retired and is not registered.
-- **Time-based scheduling:** Uses a 3-second polling loop with per-hour and per-day exclusion masks (BitArray optimization). Users can block updates during business hours or specific weekdays.
+- **Compile-time composition:** Open-Meteo is the default global provider, with NOAA/Weather.gov for U.S. locations and optional OpenWeather support. No runtime assembly discovery or plugin loading is used.
+- **Day/Night-only mode:** Uses the local solar calculator and theme day/night slots without calling a weather provider.
+- **Time-based scheduling:** Uses a timer and configurable update exclusions. Day/Night-only mode never invokes weather APIs.
 - **System tray integration:** Runs as a quiet notification icon, with zero visual footprint until user interaction.
 - **Windows Registry + P/Invoke:** Utilizes direct registry writes and low-level DLL calls (SystemParametersInfo) for atomic wallpaper changes, avoiding the need for external tools.
-- **Custom theme compression:** Wallpaper sets are packaged as ZipArchiveEntry archives for portability and ease of distribution.
+- **Safe theme archives:** New themes use `config.yml`; imports enforce path, file type, entry-count, and expanded-size limits and never load code from archives.
 
 ### Key Features
 
 - **Day/Night Wallpaper Switching:** Separate imagery for daylight and night hours based on computed sunrise/sunset times.
+- **Day/Night Only:** Weather-independent mode for solar wallpaper schedules.
 - **Weather-Aware Imagery:** Maps current weather conditions (clear, cloudy, rain, snow, etc.) to corresponding wallpaper sets.
-- **Built-in provider extensibility:** Developers can implement a provider contract and register its factory in `BuiltInProviders`.
+- **Built-in provider extensibility:** Developers can implement a provider contract and wire it in `src/WeatherWallpaper.Desktop/CompositionRoot.cs`.
 - **Granular Scheduling Control:** Users can exclude specific hours or weekdays from wallpaper updates via BitArray masks.
 - **Configurable Providers:** Users select active weather sources, and the fallback chain executes on failure.
 - **Custom Theme Support:** Load wallpaper themes from compressed archives; zip-based distribution allows easy theme sharing and installation.
 
 ### Quick Start
 
-1. **Build:** Open `WeatherDesktop.sln` in Visual Studio (requires .NET Framework 4.8+).
-2. **Run:** Execute `WeatherDesktop.exe`, which launches as a system tray application.
+1. **Build:** Run `dotnet build Default.sln` (requires .NET Framework 4.8 reference assemblies).
+2. **Run:** Execute `WeatherWallpaper.Desktop.exe`, which launches as a system tray application.
 3. **Configure:** Right-click the tray icon → Settings. Select the active weather provider and configure exclusion hours.
 4. **Verify:** Observe wallpaper changes on the hour (or as configured in the settings).
 
@@ -43,7 +44,7 @@ WeatherWallpaper is built using the following technologies:
 
 - **Frontend:** C#, WinForms
 - **Provider Architecture:** Explicit built-in registry
-- **Data Integration:** REST APIs (Weather.gov, OpenWeather, sunrise/sunset)
+- **Data Integration:** REST APIs (Open-Meteo, Weather.gov, OpenWeather, sunrise/sunset)
 - **System Integration:** Windows Registry, P/Invoke for low-level system calls
 - **File Management:** ZipArchiveEntry for custom theme compression and distribution
 

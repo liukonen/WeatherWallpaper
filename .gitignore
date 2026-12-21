@@ -299,3 +299,8 @@ __pycache__/
 *.vs
 tests/WeatherDesktop.UnitTests/bin/
 tests/WeatherDesktop.UnitTests/obj/
+# Build outputs (recursive - matches bin/ and obj/ at any depth)
+bin/
+obj/
+# Test results
+[Tt]est[Rr]esult*/

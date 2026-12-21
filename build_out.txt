@@ -1,0 +1,12 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  WeatherWallpaper.Contracts -> C:\Users\liuko\projects\github\WeatherWallpaper\src\WeatherWallpaper.Contracts\bin\Debug\netstandard2.0\WeatherWallpaper.Contracts.dll
+  WeatherWallpaper.Core -> C:\Users\liuko\projects\github\WeatherWallpaper\src\WeatherWallpaper.Core\bin\Debug\netstandard2.0\WeatherWallpaper.Core.dll
+  WeatherWallpaper.Infrastructure -> C:\Users\liuko\projects\github\WeatherWallpaper\src\WeatherWallpaper.Infrastructure\bin\Debug\net48\WeatherWallpaper.Infrastructure.dll
+  WeatherWallpaper.Desktop -> C:\Users\liuko\projects\github\WeatherWallpaper\src\WeatherWallpaper.Desktop\bin\Debug\net48\WeatherWallpaper.Desktop.exe
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.12

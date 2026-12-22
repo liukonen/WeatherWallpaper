@@ -7,7 +7,7 @@
   <Identity Name="REPLACE_WITH_PACKAGE_IDENTITY" Version="1.0.0.0" Publisher="REPLACE_WITH_PACKAGE_PUBLISHER" ProcessorArchitecture="neutral" />
   <Properties>
     <DisplayName>WeatherWallpaper</DisplayName>
-    <PublisherDisplayName>SignPath Foundation</PublisherDisplayName>
+    <PublisherDisplayName>WeatherWallpaper</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
   <Dependencies>

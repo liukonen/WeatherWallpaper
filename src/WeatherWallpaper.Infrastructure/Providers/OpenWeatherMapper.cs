@@ -25,46 +25,21 @@ namespace WeatherWallpaper.Infrastructure.Providers
         {
             if (response?.List == null) throw new FormatException("OpenWeather forecast payload is missing the daily list.");
             var items = response.List;
-
-            // Group 3-hourly entries by calendar day and compute daily high/low
             var locationOffset = TimeSpan.FromSeconds(response.City?.TimezoneOffsetSeconds ?? (int)fallbackTime.Offset.TotalSeconds);
-            var dailyGroups = new Dictionary<string, (double? max, double? min)>();
-            foreach (var item in items)
-            {
-                var localDate = DateTimeOffset.FromUnixTimeSeconds(item.UnixDt).ToOffset(locationOffset);
-                var dayKey = localDate.ToString("yyyy-MM-dd");
-
-                double? high = item.Main?.TempMax;
-                double? low = item.Main?.TempMin;
-
-                if (!dailyGroups.TryGetValue(dayKey, out var group))
-                {
-                    dailyGroups[dayKey] = (high, low);
-                }
-                else
-                {
-                    if (high.HasValue)
-                        group = (group.max.HasValue ? Math.Max(group.max.Value, high.Value) : high.Value, group.min);
-                    if (low.HasValue)
-                        group = (group.max, group.min.HasValue ? Math.Min(group.min.Value, low.Value) : low.Value);
-                    dailyGroups[dayKey] = group;
-                }
-            }
-
             var result = new List<WeatherForecast>();
-            foreach (var kvp in dailyGroups.OrderBy(item => item.Key, StringComparer.Ordinal))
-            {
-                var dayKey = kvp.Key;
-                var (high, low) = kvp.Value;
-                var condition = MapCondition(items.First(i =>
-                {
-                    var localDate = DateTimeOffset.FromUnixTimeSeconds(i.UnixDt).ToOffset(locationOffset);
-                    return localDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) == dayKey;
-                }).Weather?[0]?.Id ?? 0);
+            var days = items.GroupBy(item => DateTimeOffset.FromUnixTimeSeconds(item.UnixDt)
+                    .ToOffset(locationOffset).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), StringComparer.Ordinal)
+                .OrderBy(group => group.Key, StringComparer.Ordinal);
 
-                var localDay = DateTime.ParseExact(dayKey, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+            foreach (var day in days)
+            {
+                var first = day.First();
+                var high = day.Max(item => item.Main?.TempMax) ?? 0.0;
+                var low = day.Min(item => item.Main?.TempMin) ?? 0.0;
+                var condition = MapCondition(first.Weather?[0]?.Id ?? 0);
+                var localDay = DateTime.ParseExact(day.Key, "yyyy-MM-dd", CultureInfo.InvariantCulture);
                 result.Add(new WeatherForecast(new DateTimeOffset(localDay, locationOffset),
-                    condition, high ?? 0.0, low ?? 0.0, condition.ToString()));
+                    condition, high, low, condition.ToString()));
             }
             return result;
         }

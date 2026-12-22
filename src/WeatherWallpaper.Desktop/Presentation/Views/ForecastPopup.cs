@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
-using System.Linq;
 using System.Windows.Forms;
 using WeatherWallpaper.Contracts.Domain;
 
@@ -19,9 +18,7 @@ namespace WeatherWallpaper.Desktop.Presentation.Views
 
             var current = currentResult ?? new WallpaperRefreshResult(
                 WallpaperMode.DayNightOnly, ThemeSlotKey.ForDayNight(DayPeriod.Day), "default", "", null);
-            var forecasts = currentResult?.Forecasts ?? new List<WeatherForecast>();
-            // Expanded: show all forecast days returned by the providers (not just 3)
-            var dayRows = forecasts.ToList();
+            var dayRows = currentResult?.Forecasts ?? Array.Empty<WeatherForecast>();
 
             Text = "WeatherWallpaper — Forecast";
             StartPosition = FormStartPosition.CenterScreen;

@@ -1,6 +1,6 @@
 # Windows release and distribution
 
-The tag workflow currently creates a Store-submission MSIX in a clean `artifacts/msix-stage` directory. It does not include the manifest or generated package assets from that staging directory in a separate ZIP. `MakeAppx` is discovered from the installed Windows SDK rather than pinned to one SDK version.
+The tag workflow creates a Store-submission MSIX in a temporary staging directory. Release and pull-request builds share `installer/MSIX/Build-Msix.ps1`, so manifest updates and SDK discovery stay in one place.
 
 Set these repository **Actions variables** before creating a release tag:
 
@@ -30,7 +30,7 @@ SignPath integration is currently commented out in the release workflow. If dire
 
 Add `SIGNPATH_API_TOKEN` as a repository **Actions secret**. In SignPath, configure GitHub.com as the trusted build system, link the project/repository, and configure the artifact configuration for the uploaded ZIP-wrapped MSIX artifact. Require manual approval for each signing request. Set `MSIX_PUBLISHER` to the exact subject of the issued certificate.
 
-Before applying to SignPath Foundation, publish a complete [Code signing policy](CODE_SIGNING_POLICY.md), including actual maintainer/reviewer/approver roles and names. Do not publish the template with its TODOs unresolved.
+If direct distribution is enabled later, publish a complete Code signing policy with the real maintainer/reviewer/approver roles before applying to SignPath Foundation.
 
 ## CI
 

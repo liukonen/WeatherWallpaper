@@ -39,31 +39,15 @@ jobs:
       - name: Validate MSIX manifest and package layout
         shell: pwsh
         run: |
-          $stage = 'artifacts\msix-ci-stage'
           dotnet publish src\WeatherWallpaper.Desktop --configuration Release -o artifacts\msix-ci-publish
           if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed with exit code $LASTEXITCODE." }
           New-Item -ItemType Directory -Force -Path artifacts\msix-ci-publish\DefaultTheme | Out-Null
           Copy-Item images\default-theme\day.png artifacts\msix-ci-publish\DefaultTheme\day.png -Force
           Copy-Item images\default-theme\night.png artifacts\msix-ci-publish\DefaultTheme\night.png -Force
-          New-Item -ItemType Directory -Force -Path $stage | Out-Null
-          Copy-Item 'artifacts\msix-ci-publish\*' $stage -Recurse -Force
-          & installer\MSIX\prepare-assets.ps1 -OutputDirectory (Join-Path $stage 'Assets')
-          if ($LASTEXITCODE -ne 0) { throw "MSIX asset preparation failed with exit code $LASTEXITCODE." }
-          Get-ChildItem $stage -Filter *.pdb -Recurse -File | Remove-Item -Force
-
-          [xml]$manifest = Get-Content installer\MSIX\AppxManifest.xml -Raw
-          $namespace = New-Object System.Xml.XmlNamespaceManager($manifest.NameTable)
-          $namespace.AddNamespace('appx', 'http://schemas.microsoft.com/appx/manifest/foundation/windows10')
-          $identity = $manifest.SelectSingleNode('/appx:Package/appx:Identity', $namespace)
-          $identity.SetAttribute('Name', 'WeatherWallpaper.CI')
-          $identity.SetAttribute('Publisher', 'CN=WeatherWallpaper CI')
-          $manifest.Save((Join-Path $stage 'AppxManifest.xml'))
-
-          $kitRoot = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
-          $makeAppx = Get-ChildItem $kitRoot -Filter makeappx.exe -Recurse -File |
-            Where-Object { $_.FullName -match '\\x64\\makeappx\.exe$' } |
-            Sort-Object { [version]($_.Directory.Parent.Name) } -Descending |
-            Select-Object -First 1
-          if ($null -eq $makeAppx) { throw "makeappx.exe was not found under '$kitRoot'." }
-          & $makeAppx.FullName pack /d $stage /p artifacts\WeatherWallpaper-CI.msix
-          if ($LASTEXITCODE -ne 0) { throw "MakeAppx failed with exit code $LASTEXITCODE." }
+          & installer\MSIX\Build-Msix.ps1 `
+            -SourceDirectory artifacts\msix-ci-publish `
+            -OutputPath artifacts\WeatherWallpaper-CI.msix `
+            -Version 1.0.0.0 `
+            -IdentityName WeatherWallpaper.CI `
+            -Publisher 'CN=WeatherWallpaper CI' `
+            -PublisherDisplayName 'WeatherWallpaper CI'

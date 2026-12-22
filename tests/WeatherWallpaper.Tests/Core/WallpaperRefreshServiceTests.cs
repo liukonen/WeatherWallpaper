@@ -47,12 +47,13 @@ namespace WeatherWallpaper.Tests.Core
         }
 
         [Fact]
-        public void WeatherMode_UsesTypedWeatherAndPeriodSlot()
+        public void WeatherMode_ForceRefreshInvalidatesProviderCacheAndUsesTypedWeatherAndPeriodSlot()
         {
             var now = new DateTimeOffset(2026, 6, 1, 23, 0, 0, TimeSpan.Zero);
             var settings = new Mock<IAppSettings>();
             settings.Setup(x => x.GetWallpaperMode()).Returns(WallpaperMode.WeatherAndDayNight);
             var weather = new Mock<IWeatherProvider>();
+            var cacheControl = weather.As<IWeatherProviderCacheControl>();
             var snapshot = new WeatherSnapshot(WeatherCondition.Drizzle, now, 11, "Drizzle");
             weather.Setup(x => x.GetCurrent(Location, now)).Returns(snapshot);
             var sun = new Mock<ISunWindowProvider>();
@@ -70,11 +71,12 @@ namespace WeatherWallpaper.Tests.Core
             var service = new WallpaperRefreshService(settings.Object, weather.Object, sun.Object, location.Object,
                 new ThemeResolver(themes.Object), changer.Object, clock.Object);
 
-            var result = service.Refresh();
+            var result = service.Refresh(forceWeatherRefresh: true);
 
             result.Slot.Should().Be(ThemeSlotKey.ForWeather(WeatherCondition.Drizzle, DayPeriod.Night));
             result.Weather.Should().Be(snapshot);
             weather.Verify(x => x.GetCurrent(Location, now), Times.Once);
+            cacheControl.Verify(x => x.Invalidate(Location), Times.Once);
         }
     }
 }

@@ -40,7 +40,7 @@ namespace WeatherWallpaper.Infrastructure.Providers
         public IEnumerable<WeatherForecast> GetForecast(GeoPoint location, DateTimeOffset now)
         {
             var uri = new Uri(string.Format(CultureInfo.InvariantCulture,
-                "https://api.open-meteo.com/v1/forecast?latitude={0:R}&longitude={1:R}&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto",
+                "https://api.open-meteo.com/v1/forecast?latitude={0:R}&longitude={1:R}&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto&forecast_days=3",
                 location.Latitude, location.Longitude));
             var json = _web.Get(uri, _userAgent);
             using (var stream = new MemoryStream(Encoding.UTF8.GetBytes(json)))

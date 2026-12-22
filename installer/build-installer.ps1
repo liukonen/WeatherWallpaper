@@ -1,12 +1,13 @@
 # build-installer.ps1
 # Publishes the Release build, stages default theme images + CSV,
 # generates WiX authoring (.wxs), and builds an MSI installer for Windows.
+# With WiX Toolset 5, install the matching UI extension once: wix extension add WixToolset.UI.wixext/5.0.0
 #
-# Usage: .\installer\build-installer.ps1 [-Version 1.0.0] [-OutputMsi artifacts\WeatherWallpaper-Setup.msi]
+# Usage: .\installer\build-installer.ps1 [-Version 2.0.0] [-OutputMsi artifacts\WeatherWallpaper-Setup.msi]
 
 param(
     [string]$SolutionDir = (Split-Path -Parent $PSScriptRoot),
-    [string]$Version = "1.0.0",
+    [string]$Version = "2.0.0",
     [string]$OutputMsi = "artifacts\WeatherWallpaper-Setup.msi"
 )
 
@@ -49,14 +50,33 @@ $componentXml = ($fileBlocks -join "`n")
 $generatedWxsDirectory = Join-Path $buildRoot "installer"
 New-Item -ItemType Directory -Force -Path $generatedWxsDirectory | Out-Null
 $wxsPath = Join-Path $generatedWxsDirectory "Product.generated.wxs"
+$licenseRtfPath = Join-Path $generatedWxsDirectory "License.rtf"
+$licenseText = Get-Content (Join-Path $SolutionDir "LICENSE") -Raw
+$licenseRtfText = $licenseText.Replace('\\', '\\\\').Replace('{', '\{').Replace('}', '\}')
+$licenseRtfText = $licenseRtfText -replace '\r?\n', '\par '
+Set-Content -Path $licenseRtfPath -Value ("{\rtf1\ansi\deff0{\fonttbl{\f0 Arial;}}\f0\fs18 " + $licenseRtfText + "}") -Encoding Ascii
 $wxs = @"
 <?xml version="1.0" encoding="UTF-8"?>
-<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-  <Package Name="WeatherWallpaper" Version="1.0.0" Manufacturer="liuko"
+  <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="WeatherWallpaper" Version="$Version" Manufacturer="liuko"
     UpgradeCode="{2d1b4a9a-8c34-4c9d-9f07-1e4d5e7f9a23}" InstallerVersion="500" Compressed="yes" Scope="perMachine">
+    <StandardDirectory Id="StartupFolder">
+      <Component Id="StartupShortcutComponent" Guid="*">
+      <RegistryValue Root="HKCU" Key="Software\WeatherWallpaper" Name="StartupShortcut"
+        Type="integer" Value="1" KeyPath="yes" />
+      <Shortcut Id="WeatherWallpaperStartupShortcut" Name="WeatherWallpaper"
+        Target="[INSTALLFOLDER]WeatherWallpaper.Desktop.exe" WorkingDirectory="INSTALLFOLDER" />
+      </Component>
+    </StandardDirectory>
     <Feature Id="Complete" Title="WeatherWallpaper" Level="1">
 {{components}}
+      <Feature Id="StartupShortcut" Title="Start WeatherWallpaper with Windows"
+        Description="Start WeatherWallpaper automatically when you sign in." Level="2">
+        <ComponentRef Id="StartupShortcutComponent" />
+      </Feature>
     </Feature>
+    <ui:WixUI Id="WixUI_FeatureTree" />
+    <WixVariable Id="WixUILicenseRtf" Value="`$(var.LicenseRtf)" />
   </Package>
 </Wix>
 "@
@@ -74,7 +94,7 @@ if (-not [string]::IsNullOrWhiteSpace($outputDirectory)) {
 }
 Push-Location $SolutionDir
 try {
-    wix build -arch x86 -out $outputPath $wxsPath -b $publishOutput -d Version=$Version
+    wix build -arch x86 -out $outputPath $wxsPath -b $publishOutput -ext WixToolset.UI.wixext -d "LicenseRtf=$licenseRtfPath"
     if ($LASTEXITCODE -ne 0) { throw "WiX build failed with exit code $LASTEXITCODE." }
 }
 finally {

@@ -53,8 +53,8 @@ namespace WeatherWallpaper.Infrastructure.Providers
                 daily.Weathercode == null)
                 throw new FormatException("Open-Meteo daily forecast is missing required arrays.");
 
-            var count = Math.Min(daily.Time.Length,
-                Math.Min(daily.Temperature2mMax.Length, Math.Min(daily.Temperature2mMin.Length, daily.Weathercode.Length)));
+            var count = Math.Min(3, Math.Min(daily.Time.Length,
+                Math.Min(daily.Temperature2mMax.Length, Math.Min(daily.Temperature2mMin.Length, daily.Weathercode.Length))));
 
             for (var i = 0; i < count; i++)
             {

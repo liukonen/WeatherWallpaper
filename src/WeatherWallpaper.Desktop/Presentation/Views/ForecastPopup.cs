@@ -72,7 +72,6 @@ namespace WeatherWallpaper.Desktop.Presentation.Views
                 foreach (var day in dayRows)
                 {
                     var row = CreateDayRow(day);
-                    row.Width = 330;
                     forecastPanel.Controls.Add(row);
                 }
             }
@@ -154,7 +153,9 @@ private Image? LoadIconImage(string iconFileName)
 
         private Panel CreateDayRow(WeatherForecast forecast)
         {
-            var panel = new Panel { Dock = DockStyle.Fill, Height = 56 };
+            // FlowLayoutPanel owns each row's bounds; Dock=Fill here collapses the
+            // child to zero width during flow layout, leaving the labels clipped.
+            var panel = new Panel { Height = 56, Width = 330 };
             var iconImage = LoadIconImage(IconFileFor(forecast.Condition));
             var dateLabel = forecast.Date.Date;
             var todayAtForecastLocation = DateTimeOffset.UtcNow.ToOffset(forecast.Date.Offset).Date;

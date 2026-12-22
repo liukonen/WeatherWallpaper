@@ -73,6 +73,8 @@ namespace WeatherWallpaper.Infrastructure.Providers
             var result = new List<WeatherForecast>();
             foreach (var group in groups)
             {
+                if (result.Count == 3) break;
+
                 var day = group.Value;
                 var daytime = day.Where(period => period.IsDaytime).ToArray();
                 var nighttime = day.Where(period => !period.IsDaytime).ToArray();

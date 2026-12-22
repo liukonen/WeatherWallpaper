@@ -29,7 +29,8 @@ namespace WeatherWallpaper.Infrastructure.Providers
             var result = new List<WeatherForecast>();
             var days = items.GroupBy(item => DateTimeOffset.FromUnixTimeSeconds(item.UnixDt)
                     .ToOffset(locationOffset).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), StringComparer.Ordinal)
-                .OrderBy(group => group.Key, StringComparer.Ordinal);
+                .OrderBy(group => group.Key, StringComparer.Ordinal)
+                .Take(3);
 
             foreach (var day in days)
             {

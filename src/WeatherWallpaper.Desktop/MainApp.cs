@@ -97,7 +97,8 @@ namespace WeatherWallpaper.Desktop
 
         private void PopulateMenu()
         {
-            _contextMenu.Items.Add(new ToolStripMenuItem("Refresh Now", null, (s, e) => RefreshWallpaper(true)));
+            _contextMenu.Items.Add(new ToolStripMenuItem("Refresh Now", null,
+                (s, e) => RefreshWallpaper(true, forceWeatherRefresh: true)));
             _contextMenu.Items.Add(new ToolStripMenuItem("Location...", null, (s, e) => EditLocation()));
             _contextMenu.Items.Add(new ToolStripSeparator());
 
@@ -111,8 +112,12 @@ namespace WeatherWallpaper.Desktop
 
             _contextMenu.Items.Add(new ToolStripSeparator());
             _contextMenu.Items.Add(new ToolStripMenuItem("About", null, (s, e) =>
-                MessageBox.Show("WeatherWallpaper\nWeather-responsive desktop wallpapers", "About WeatherWallpaper",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information)));
+            {
+                var version = typeof(MainApp).Assembly.GetName().Version;
+                var versionText = version == null ? string.Empty : $" {version.Major}.{version.Minor}";
+                MessageBox.Show($"WeatherWallpaper{versionText}\nWeather-responsive desktop wallpapers", "About WeatherWallpaper",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }));
             _contextMenu.Items.Add(new ToolStripMenuItem("Exit", null, (s, e) => Application.Exit()));
         }
 
@@ -355,7 +360,7 @@ namespace WeatherWallpaper.Desktop
             return "Weather";
         }
 
-        private async void RefreshWallpaper(bool showErrors)
+        private async void RefreshWallpaper(bool showErrors, bool forceWeatherRefresh = false)
         {
             if (_disposed || _refreshInProgress) return;
 
@@ -371,7 +376,7 @@ namespace WeatherWallpaper.Desktop
 
                 var location = new LocationConsentService(_settings, _locations, _locationConsent);
                 var refresh = new WallpaperRefreshService(_settings, provider, _sun, location, _resolver, _wallpaper, _clock);
-                var result = await Task.Run(() => refresh.Refresh());
+                var result = await Task.Run(() => refresh.Refresh(forceWeatherRefresh));
                 if (_disposed) return;
                 _lastResult = result;
 

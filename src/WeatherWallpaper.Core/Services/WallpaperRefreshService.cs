@@ -28,7 +28,7 @@ namespace WeatherWallpaper.Core.Services
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
         }
 
-        public WallpaperRefreshResult Refresh()
+        public WallpaperRefreshResult Refresh(bool forceWeatherRefresh = false)
         {
             var now = _clock.Now;
             var mode = _settings.GetWallpaperMode();
@@ -46,6 +46,9 @@ namespace WeatherWallpaper.Core.Services
             else
             {
                 if (_weather == null) throw new InvalidOperationException("Weather mode requires a configured weather provider.");
+                if (forceWeatherRefresh && _weather is IWeatherProviderCacheControl cacheControl)
+                    cacheControl.Invalidate(location);
+
                 snapshot = _weather.GetCurrent(location, now);
                 slot = ThemeSlotKey.ForWeather(snapshot.Condition, period);
 

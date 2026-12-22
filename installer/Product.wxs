@@ -3,116 +3,113 @@
   <Package Name="WeatherWallpaper" Version="1.0.0" Manufacturer="liuko"
     UpgradeCode="{2d1b4a9a-8c34-4c9d-9f07-1e4d5e7f9a23}" InstallerVersion="500" Compressed="yes" Scope="perMachine">
     <Feature Id="Complete" Title="WeatherWallpaper" Level="1">
-      <Component Id="AppxManifest_xml" Guid="*">
-        <File Id="AppxManifest_xml" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\AppxManifest.xml" KeyPath="yes" />
-      </Component>
       <Component Id="DefaultTheme_day_png" Guid="*">
-        <File Id="DefaultTheme_day_png" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\DefaultTheme\day.png" KeyPath="yes" />
+        <File Id="DefaultTheme_day_png" Source="artifacts\publish\DefaultTheme\day.png" KeyPath="yes" />
       </Component>
       <Component Id="DefaultTheme_night_png" Guid="*">
-        <File Id="DefaultTheme_night_png" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\DefaultTheme\night.png" KeyPath="yes" />
+        <File Id="DefaultTheme_night_png" Source="artifacts\publish\DefaultTheme\night.png" KeyPath="yes" />
       </Component>
       <Component Id="Icons_Clear_day_ico" Guid="*">
-        <File Id="Icons_Clear_day_ico" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\Icons\Clear_day.ico" KeyPath="yes" />
+        <File Id="Icons_Clear_day_ico" Source="artifacts\publish\Icons\Clear_day.ico" KeyPath="yes" />
       </Component>
       <Component Id="Icons_Clear_night_ico" Guid="*">
-        <File Id="Icons_Clear_night_ico" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\Icons\Clear_night.ico" KeyPath="yes" />
+        <File Id="Icons_Clear_night_ico" Source="artifacts\publish\Icons\Clear_night.ico" KeyPath="yes" />
       </Component>
       <Component Id="Icons_cloudy_ico" Guid="*">
-        <File Id="Icons_cloudy_ico" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\Icons\cloudy.ico" KeyPath="yes" />
+        <File Id="Icons_cloudy_ico" Source="artifacts\publish\Icons\cloudy.ico" KeyPath="yes" />
       </Component>
       <Component Id="Icons_Dark_Clear_day_ico" Guid="*">
-        <File Id="Icons_Dark_Clear_day_ico" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\Icons\Dark-Clear_day.ico" KeyPath="yes" />
+        <File Id="Icons_Dark_Clear_day_ico" Source="artifacts\publish\Icons\Dark-Clear_day.ico" KeyPath="yes" />
       </Component>
       <Component Id="Icons_Dark_Clear_night_ico" Guid="*">
-        <File Id="Icons_Dark_Clear_night_ico" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\Icons\Dark-Clear_night.ico" KeyPath="yes" />
+        <File Id="Icons_Dark_Clear_night_ico" Source="artifacts\publish\Icons\Dark-Clear_night.ico" KeyPath="yes" />
       </Component>
       <Component Id="Icons_Dark_cloudy_ico" Guid="*">
-        <File Id="Icons_Dark_cloudy_ico" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\Icons\Dark-cloudy.ico" KeyPath="yes" />
+        <File Id="Icons_Dark_cloudy_ico" Source="artifacts\publish\Icons\Dark-cloudy.ico" KeyPath="yes" />
       </Component>
       <Component Id="Icons_Dark_fog_ico" Guid="*">
-        <File Id="Icons_Dark_fog_ico" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\Icons\Dark-fog.ico" KeyPath="yes" />
+        <File Id="Icons_Dark_fog_ico" Source="artifacts\publish\Icons\Dark-fog.ico" KeyPath="yes" />
       </Component>
       <Component Id="Icons_Dark_Frigid_ico" Guid="*">
-        <File Id="Icons_Dark_Frigid_ico" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\Icons\Dark-Frigid.ico" KeyPath="yes" />
+        <File Id="Icons_Dark_Frigid_ico" Source="artifacts\publish\Icons\Dark-Frigid.ico" KeyPath="yes" />
       </Component>
       <Component Id="Icons_Dark_Hot_ico" Guid="*">
-        <File Id="Icons_Dark_Hot_ico" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\Icons\Dark-Hot.ico" KeyPath="yes" />
+        <File Id="Icons_Dark_Hot_ico" Source="artifacts\publish\Icons\Dark-Hot.ico" KeyPath="yes" />
       </Component>
       <Component Id="Icons_Dark_PartlyCloudy_day_ico" Guid="*">
-        <File Id="Icons_Dark_PartlyCloudy_day_ico" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\Icons\Dark-PartlyCloudy_day.ico" KeyPath="yes" />
+        <File Id="Icons_Dark_PartlyCloudy_day_ico" Source="artifacts\publish\Icons\Dark-PartlyCloudy_day.ico" KeyPath="yes" />
       </Component>
       <Component Id="Icons_Dark_PartlyCloudy_night_ico" Guid="*">
-        <File Id="Icons_Dark_PartlyCloudy_night_ico" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\Icons\Dark-PartlyCloudy_night.ico" KeyPath="yes" />
+        <File Id="Icons_Dark_PartlyCloudy_night_ico" Source="artifacts\publish\Icons\Dark-PartlyCloudy_night.ico" KeyPath="yes" />
       </Component>
       <Component Id="Icons_Dark_raindrop_ico" Guid="*">
-        <File Id="Icons_Dark_raindrop_ico" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\Icons\Dark-raindrop.ico" KeyPath="yes" />
+        <File Id="Icons_Dark_raindrop_ico" Source="artifacts\publish\Icons\Dark-raindrop.ico" KeyPath="yes" />
       </Component>
       <Component Id="Icons_Dark_snowflake_ico" Guid="*">
-        <File Id="Icons_Dark_snowflake_ico" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\Icons\Dark-snowflake.ico" KeyPath="yes" />
+        <File Id="Icons_Dark_snowflake_ico" Source="artifacts\publish\Icons\Dark-snowflake.ico" KeyPath="yes" />
       </Component>
       <Component Id="Icons_Dark_Thunderstorm_ico" Guid="*">
-        <File Id="Icons_Dark_Thunderstorm_ico" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\Icons\Dark-Thunderstorm.ico" KeyPath="yes" />
+        <File Id="Icons_Dark_Thunderstorm_ico" Source="artifacts\publish\Icons\Dark-Thunderstorm.ico" KeyPath="yes" />
       </Component>
       <Component Id="Icons_Dark_wind_ico" Guid="*">
-        <File Id="Icons_Dark_wind_ico" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\Icons\Dark-wind.ico" KeyPath="yes" />
+        <File Id="Icons_Dark_wind_ico" Source="artifacts\publish\Icons\Dark-wind.ico" KeyPath="yes" />
       </Component>
       <Component Id="Icons_Dark_windsock_ico" Guid="*">
-        <File Id="Icons_Dark_windsock_ico" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\Icons\Dark-windsock.ico" KeyPath="yes" />
+        <File Id="Icons_Dark_windsock_ico" Source="artifacts\publish\Icons\Dark-windsock.ico" KeyPath="yes" />
       </Component>
       <Component Id="Icons_fog_ico" Guid="*">
-        <File Id="Icons_fog_ico" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\Icons\fog.ico" KeyPath="yes" />
+        <File Id="Icons_fog_ico" Source="artifacts\publish\Icons\fog.ico" KeyPath="yes" />
       </Component>
       <Component Id="Icons_Frigid_ico" Guid="*">
-        <File Id="Icons_Frigid_ico" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\Icons\Frigid.ico" KeyPath="yes" />
+        <File Id="Icons_Frigid_ico" Source="artifacts\publish\Icons\Frigid.ico" KeyPath="yes" />
       </Component>
       <Component Id="Icons_hot_ico" Guid="*">
-        <File Id="Icons_hot_ico" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\Icons\hot.ico" KeyPath="yes" />
+        <File Id="Icons_hot_ico" Source="artifacts\publish\Icons\hot.ico" KeyPath="yes" />
       </Component>
       <Component Id="Icons_PartlyCloudy_day_ico" Guid="*">
-        <File Id="Icons_PartlyCloudy_day_ico" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\Icons\PartlyCloudy_day.ico" KeyPath="yes" />
+        <File Id="Icons_PartlyCloudy_day_ico" Source="artifacts\publish\Icons\PartlyCloudy_day.ico" KeyPath="yes" />
       </Component>
       <Component Id="Icons_PartlyCloudy_night_ico" Guid="*">
-        <File Id="Icons_PartlyCloudy_night_ico" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\Icons\PartlyCloudy_night.ico" KeyPath="yes" />
+        <File Id="Icons_PartlyCloudy_night_ico" Source="artifacts\publish\Icons\PartlyCloudy_night.ico" KeyPath="yes" />
       </Component>
       <Component Id="Icons_raindrop_ico" Guid="*">
-        <File Id="Icons_raindrop_ico" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\Icons\raindrop.ico" KeyPath="yes" />
+        <File Id="Icons_raindrop_ico" Source="artifacts\publish\Icons\raindrop.ico" KeyPath="yes" />
       </Component>
       <Component Id="Icons_snowflake_ico" Guid="*">
-        <File Id="Icons_snowflake_ico" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\Icons\snowflake.ico" KeyPath="yes" />
+        <File Id="Icons_snowflake_ico" Source="artifacts\publish\Icons\snowflake.ico" KeyPath="yes" />
       </Component>
       <Component Id="Icons_Thunderstorm_ico" Guid="*">
-        <File Id="Icons_Thunderstorm_ico" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\Icons\Thunderstorm.ico" KeyPath="yes" />
+        <File Id="Icons_Thunderstorm_ico" Source="artifacts\publish\Icons\Thunderstorm.ico" KeyPath="yes" />
       </Component>
       <Component Id="Icons_wind_ico" Guid="*">
-        <File Id="Icons_wind_ico" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\Icons\wind.ico" KeyPath="yes" />
+        <File Id="Icons_wind_ico" Source="artifacts\publish\Icons\wind.ico" KeyPath="yes" />
       </Component>
       <Component Id="Icons_windsock_ico" Guid="*">
-        <File Id="Icons_windsock_ico" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\Icons\windsock.ico" KeyPath="yes" />
+        <File Id="Icons_windsock_ico" Source="artifacts\publish\Icons\windsock.ico" KeyPath="yes" />
       </Component>
       <Component Id="License_rtf" Guid="*">
-        <File Id="License_rtf" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\License.rtf" KeyPath="yes" />
+        <File Id="License_rtf" Source="artifacts\publish\License.rtf" KeyPath="yes" />
       </Component>
       <Component Id="Resources_us_zip_code_latitude_and_longitude_csv" Guid="*">
-        <File Id="Resources_us_zip_code_latitude_and_longitude_csv" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\Resources\us-zip-code-latitude-and-longitude.csv" KeyPath="yes" />
+        <File Id="Resources_us_zip_code_latitude_and_longitude_csv" Source="artifacts\publish\Resources\us-zip-code-latitude-and-longitude.csv" KeyPath="yes" />
       </Component>
       <Component Id="WeatherWallpaper_Contracts_dll" Guid="*">
-        <File Id="WeatherWallpaper_Contracts_dll" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\WeatherWallpaper.Contracts.dll" KeyPath="yes" />
+        <File Id="WeatherWallpaper_Contracts_dll" Source="artifacts\publish\WeatherWallpaper.Contracts.dll" KeyPath="yes" />
       </Component>
       <Component Id="WeatherWallpaper_Core_dll" Guid="*">
-        <File Id="WeatherWallpaper_Core_dll" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\WeatherWallpaper.Core.dll" KeyPath="yes" />
+        <File Id="WeatherWallpaper_Core_dll" Source="artifacts\publish\WeatherWallpaper.Core.dll" KeyPath="yes" />
       </Component>
       <Component Id="WeatherWallpaper_Desktop_exe" Guid="*">
-        <File Id="WeatherWallpaper_Desktop_exe" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\WeatherWallpaper.Desktop.exe" KeyPath="yes" />
+        <File Id="WeatherWallpaper_Desktop_exe" Source="artifacts\publish\WeatherWallpaper.Desktop.exe" KeyPath="yes" />
       </Component>
       <Component Id="WeatherWallpaper_Desktop_exe_config" Guid="*">
-        <File Id="WeatherWallpaper_Desktop_exe_config" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\WeatherWallpaper.Desktop.exe.config" KeyPath="yes" />
+        <File Id="WeatherWallpaper_Desktop_exe_config" Source="artifacts\publish\WeatherWallpaper.Desktop.exe.config" KeyPath="yes" />
       </Component>
       <Component Id="WeatherWallpaper_Infrastructure_dll" Guid="*">
-        <File Id="WeatherWallpaper_Infrastructure_dll" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\WeatherWallpaper.Infrastructure.dll" KeyPath="yes" />
+        <File Id="WeatherWallpaper_Infrastructure_dll" Source="artifacts\publish\WeatherWallpaper.Infrastructure.dll" KeyPath="yes" />
       </Component>
       <Component Id="YamlDotNet_dll" Guid="*">
-        <File Id="YamlDotNet_dll" Source="C:\Users\liuko\projects\github\WeatherWallpaper\artifacts\publish\YamlDotNet.dll" KeyPath="yes" />
+        <File Id="YamlDotNet_dll" Source="artifacts\publish\YamlDotNet.dll" KeyPath="yes" />
       </Component>
     </Feature>
   </Package>

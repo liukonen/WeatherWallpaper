@@ -12,6 +12,9 @@ namespace WeatherWallpaper.Infrastructure.Providers
     [DataContract]
     public sealed class NoaaPointsPropertiesWireDto
     {
+        [DataMember(Name = "forecast")]
+        public string? Forecast { get; set; }
+
         [DataMember(Name = "forecastHourly")]
         public string? ForecastHourly { get; set; }
     }
@@ -36,6 +39,9 @@ namespace WeatherWallpaper.Infrastructure.Providers
         [DataMember(Name = "startTime")]
         public string? StartTime { get; set; }
 
+        [DataMember(Name = "endTime")]
+        public string? EndTime { get; set; }
+
         [DataMember(Name = "temperature")]
         public double Temperature { get; set; }
 
@@ -44,5 +50,8 @@ namespace WeatherWallpaper.Infrastructure.Providers
 
         [DataMember(Name = "shortForecast")]
         public string? ShortForecast { get; set; }
+
+        [DataMember(Name = "isDaytime")]
+        public bool IsDaytime { get; set; }
     }
 }

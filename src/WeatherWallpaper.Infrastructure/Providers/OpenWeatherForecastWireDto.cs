@@ -5,8 +5,18 @@ namespace WeatherWallpaper.Infrastructure.Providers
     [DataContract]
     public sealed class OpenWeatherForecastWireDto
     {
+        [DataMember(Name = "city")]
+        public OpenWeatherCityWireDto? City { get; set; }
+
         [DataMember(Name = "list")]
         public OpenWeatherForecastItemWireDto[]? List { get; set; }
+    }
+
+    [DataContract]
+    public sealed class OpenWeatherCityWireDto
+    {
+        [DataMember(Name = "timezone")]
+        public int TimezoneOffsetSeconds { get; set; }
     }
 
     [DataContract]

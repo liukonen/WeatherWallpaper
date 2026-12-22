@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using WeatherWallpaper.Contracts.Abstractions;
 using WeatherWallpaper.Contracts.Domain;
@@ -40,12 +41,17 @@ namespace WeatherWallpaper.Desktop
             while (_iconCacheKeys.Count > _iconCacheMaxEntries)
             {
                 var oldKey = _iconCacheKeys[0];
-                _iconCache.Remove(oldKey);
+                if (_iconCache.TryGetValue(oldKey, out var evictedIcon))
+                {
+                    _iconCache.Remove(oldKey);
+                    evictedIcon.Dispose();
+                }
                 _iconCacheKeys.RemoveAt(0);
             }
         }
         private WallpaperRefreshResult _lastResult = new(WallpaperMode.DayNightOnly, ThemeSlotKey.ForDayNight(DayPeriod.Day), "default", "", null);
         private bool _disposed;
+        private bool _refreshInProgress;
 
         public MainApp(IAppSettings settings, FileSystemThemeRepository themes, ThemeResolver resolver,
             ISunWindowProvider sun, IWallpaperChanger wallpaper, IClock clock,
@@ -131,6 +137,11 @@ namespace WeatherWallpaper.Desktop
         {
             var submenu = new ToolStripMenuItem("Weather provider");
             var selected = _settings.Get("Weather.Provider") ?? "open-meteo";
+            if (string.Equals(selected, "msweather", StringComparison.OrdinalIgnoreCase))
+            {
+                selected = "open-meteo";
+                _settings.Set("Weather.Provider", selected);
+            }
             foreach (var provider in DesktopProviderCatalog.WeatherProviders)
             {
                 var item = new ToolStripMenuItem(provider.DisplayName) { Checked = selected == provider.Id };
@@ -344,8 +355,13 @@ namespace WeatherWallpaper.Desktop
             return "Weather";
         }
 
-        private void RefreshWallpaper(bool showErrors)
+        private async void RefreshWallpaper(bool showErrors)
         {
+            if (_disposed || _refreshInProgress) return;
+
+            _refreshInProgress = true;
+            _contextMenu.Enabled = false;
+            var requestLocation = false;
             try
             {
                 var mode = _settings.GetWallpaperMode();
@@ -355,7 +371,8 @@ namespace WeatherWallpaper.Desktop
 
                 var location = new LocationConsentService(_settings, _locations, _locationConsent);
                 var refresh = new WallpaperRefreshService(_settings, provider, _sun, location, _resolver, _wallpaper, _clock);
-                var result = refresh.Refresh();
+                var result = await Task.Run(() => refresh.Refresh());
+                if (_disposed) return;
                 _lastResult = result;
 
                 _notifyIcon.Text = result.Mode == WallpaperMode.DayNightOnly
@@ -366,15 +383,25 @@ namespace WeatherWallpaper.Desktop
             }
             catch (InvalidOperationException) when (_settings.GetLocation() == null && showErrors)
             {
+                requestLocation = true;
+            }
+            catch (Exception exception)
+            {
+                if (!_disposed) ShowError(exception);
+            }
+            finally
+            {
+                _refreshInProgress = false;
+                if (!_disposed) _contextMenu.Enabled = true;
+            }
+
+            if (requestLocation && !_disposed)
+            {
                 using (var dialog = new LocationDialog(_settings, _locations, _locationConsent))
                 {
                     if (dialog.ShowDialog() == DialogResult.OK)
                         RefreshWallpaper(true);
                 }
-            }
-            catch (Exception exception)
-            {
-                ShowError(exception);
             }
         }
 

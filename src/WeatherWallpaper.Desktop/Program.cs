@@ -11,6 +11,7 @@ namespace WeatherWallpaper.Desktop
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
 
             using (var mutex = new Mutex(true, "WeatherWallpaper", out var isFirstInstance))
             {

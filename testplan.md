@@ -5,6 +5,9 @@
 - Contracts: value validation/equality, typed slots, theme manifests.
 - Core: day/night-only skips weather entirely, weather-mode orchestration, theme fallback, location consent, solar and cache behavior.
 - Infrastructure: Open-Meteo WMO and OpenWeather mapping, NOAA point-URL usage/non-personal User-Agent, DPAPI/YAML persistence, legacy settings migration, ZIP Slip/script/extension/count/size validation, `config.yml` validation, legacy XML/loose-image conversion, and default-theme hot swap/unload.
+- Provider timestamps and daily forecast mapping preserve provider/location offsets; Open-Meteo `weather_code` and NOAA 12-hour day/night forecast mapping are covered.
+- Wallpaper snapshot pruning preserves the active file and bounds retained snapshots.
+- CI runs the solution build, tests with coverage, and a MakeAppx manifest/package validation on Windows for pull requests and branch pushes.
 - Desktop/Win32 glue is excluded from code coverage; system geolocation and real OS wallpaper changes require an interactive Windows test.
 
 ## Commands

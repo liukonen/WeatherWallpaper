@@ -13,8 +13,9 @@ namespace WeatherWallpaper.Infrastructure.Providers
             if (response?.Main == null || response.Weather == null || response.Weather.Length == 0)
                 throw new FormatException("OpenWeather returned an incomplete current-weather payload.");
             var condition = response.Weather[0];
+            var locationOffset = TimeSpan.FromSeconds(response.TimezoneOffsetSeconds);
             var observed = response.ObservedUnixSeconds > 0
-                ? ToLocalTime(DateTimeOffset.FromUnixTimeSeconds(response.ObservedUnixSeconds))
+                ? DateTimeOffset.FromUnixTimeSeconds(response.ObservedUnixSeconds).ToOffset(locationOffset)
                 : fallbackTime;
             return new WeatherSnapshot(MapCondition(condition.Id), observed,
                 response.Main.TemperatureCelsius, condition.Description);
@@ -26,11 +27,11 @@ namespace WeatherWallpaper.Infrastructure.Providers
             var items = response.List;
 
             // Group 3-hourly entries by calendar day and compute daily high/low
+            var locationOffset = TimeSpan.FromSeconds(response.City?.TimezoneOffsetSeconds ?? (int)fallbackTime.Offset.TotalSeconds);
             var dailyGroups = new Dictionary<string, (double? max, double? min)>();
             foreach (var item in items)
             {
-                var utcDate = DateTimeOffset.FromUnixTimeSeconds(item.UnixDt);
-                var localDate = utcDate.ToLocalTime();
+                var localDate = DateTimeOffset.FromUnixTimeSeconds(item.UnixDt).ToOffset(locationOffset);
                 var dayKey = localDate.ToString("yyyy-MM-dd");
 
                 double? high = item.Main?.TempMax;
@@ -51,18 +52,18 @@ namespace WeatherWallpaper.Infrastructure.Providers
             }
 
             var result = new List<WeatherForecast>();
-            foreach (var kvp in dailyGroups)
+            foreach (var kvp in dailyGroups.OrderBy(item => item.Key, StringComparer.Ordinal))
             {
                 var dayKey = kvp.Key;
                 var (high, low) = kvp.Value;
                 var condition = MapCondition(items.First(i =>
                 {
-                    var utcDate = DateTimeOffset.FromUnixTimeSeconds(i.UnixDt);
-                    return utcDate.ToLocalTime().ToString("yyyy-MM-dd") == dayKey;
+                    var localDate = DateTimeOffset.FromUnixTimeSeconds(i.UnixDt).ToOffset(locationOffset);
+                    return localDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) == dayKey;
                 }).Weather?[0]?.Id ?? 0);
 
-                result.Add(new WeatherForecast(DateTimeOffset.Parse(dayKey + "T00:00:00Z", CultureInfo.InvariantCulture,
-                    DateTimeStyles.AssumeUniversal),
+                var localDay = DateTime.ParseExact(dayKey, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+                result.Add(new WeatherForecast(new DateTimeOffset(localDay, locationOffset),
                     condition, high ?? 0.0, low ?? 0.0, condition.ToString()));
             }
             return result;
@@ -81,9 +82,5 @@ namespace WeatherWallpaper.Infrastructure.Providers
             return WeatherCondition.Unknown;
         }
 
-        private static DateTimeOffset ToLocalTime(DateTimeOffset utcTime)
-        {
-            return utcTime.ToLocalTime();
-        }
     }
 }

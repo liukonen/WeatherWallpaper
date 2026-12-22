@@ -10,10 +10,8 @@ namespace WeatherWallpaper.Infrastructure.Providers
         {
             if (response?.Current == null) throw new FormatException("Open-Meteo did not return current conditions.");
             var current = response.Current;
-            var utcDate = DateTimeOffset.TryParse(current.Time, System.Globalization.CultureInfo.InvariantCulture,
-                System.Globalization.DateTimeStyles.AssumeUniversal, out var parsed) ? parsed : fallbackTime;
-            var localDate = utcDate.ToLocalTime();
-            return new WeatherSnapshot(MapCondition(current.WeatherCode), localDate, current.TemperatureCelsius,
+            var observedAt = ParseProviderTime(current.Time, response.UtcOffsetSeconds, fallbackTime);
+            return new WeatherSnapshot(MapCondition(current.WeatherCode), observedAt, current.TemperatureCelsius,
                 Description(current.WeatherCode));
         }
 
@@ -60,9 +58,7 @@ namespace WeatherWallpaper.Infrastructure.Providers
 
             for (var i = 0; i < count; i++)
             {
-                var utcDate = DateTimeOffset.TryParse(daily.Time[i], System.Globalization.CultureInfo.InvariantCulture,
-                    System.Globalization.DateTimeStyles.AssumeUniversal, out var parsed) ? parsed : fallbackTime.AddDays(i);
-                var localDate = utcDate.ToLocalTime();
+                var localDate = ParseProviderDate(daily.Time[i], response.UtcOffsetSeconds, fallbackTime.AddDays(i));
                 yield return new WeatherForecast(
                     localDate,
                     MapCondition(daily.Weathercode[i]),
@@ -70,6 +66,40 @@ namespace WeatherWallpaper.Infrastructure.Providers
                     daily.Temperature2mMin[i],
                     Description(daily.Weathercode[i]));
             }
+        }
+
+        private static DateTimeOffset ParseProviderTime(string? value, int offsetSeconds, DateTimeOffset fallback)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return fallback;
+            if (DateTimeOffset.TryParse(value, System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.None, out var withOffset) &&
+                (value!.EndsWith("Z", StringComparison.OrdinalIgnoreCase) || HasExplicitOffset(value)))
+                return withOffset;
+
+            if (DateTime.TryParse(value, System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.None, out var localTime))
+                return new DateTimeOffset(DateTime.SpecifyKind(localTime, DateTimeKind.Unspecified),
+                    TimeSpan.FromSeconds(offsetSeconds));
+
+            return fallback;
+        }
+
+        private static DateTimeOffset ParseProviderDate(string? value, int offsetSeconds, DateTimeOffset fallback)
+        {
+            if (DateTime.TryParseExact(value, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.None, out var localDate))
+                return new DateTimeOffset(DateTime.SpecifyKind(localDate.Date, DateTimeKind.Unspecified),
+                    TimeSpan.FromSeconds(offsetSeconds));
+
+            return new DateTimeOffset(DateTime.SpecifyKind(fallback.Date, DateTimeKind.Unspecified), fallback.Offset);
+        }
+
+        private static bool HasExplicitOffset(string value)
+        {
+            var timeSeparator = value.IndexOf('T');
+            if (timeSeparator < 0) timeSeparator = value.IndexOf(' ');
+            return timeSeparator >= 0 &&
+                (value.IndexOf('+', timeSeparator) >= 0 || value.IndexOf('-', timeSeparator) >= 0);
         }
     }
 }

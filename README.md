@@ -77,3 +77,11 @@ WeatherWallpaper is licensed under the Microsoft Public License (Ms-PL) license.
 - Main icon provided by Martz90, [IconArchive](http://www.iconarchive.com/artist/martz90.html)
 - Stock sunrise/set service is from [sunrise-sunset.org](https://sunrise-sunset.org)
 - Stock weather data is from [weather.gov](https://www.weather.gov/)
+
+## Windows releases
+
+Windows tags are built into unsigned MSIX Store-submission packages. Download the `WeatherWallpaper-StoreSubmission` Actions artifact and submit it through Partner Center; Microsoft signs Store packages after certification. Direct-download SignPath signing is disabled for now.
+
+## Code signing policy
+
+For Microsoft Store-only distribution, Microsoft signs the Store package after certification. If direct downloads are enabled, free code signing provided by SignPath.io, certificate by SignPath Foundation. See the [Code signing policy](docs/CODE_SIGNING_POLICY.md); complete maintainer, reviewer, and approver assignments before applying.

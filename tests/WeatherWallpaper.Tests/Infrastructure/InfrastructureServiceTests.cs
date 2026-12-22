@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using FluentAssertions;
@@ -9,6 +10,7 @@ using WeatherWallpaper.Contracts.Domain;
 using WeatherWallpaper.Infrastructure.Locations;
 using WeatherWallpaper.Infrastructure.Providers;
 using WeatherWallpaper.Infrastructure.Services;
+using WeatherWallpaper.Infrastructure.Wallpaper;
 using Xunit;
 
 namespace WeatherWallpaper.Tests.Infrastructure
@@ -94,6 +96,30 @@ namespace WeatherWallpaper.Tests.Infrastructure
             value.Should().Be("cached");
             cache.Remove(key);
             cache.TryGet<string>(key, out _).Should().BeFalse();
+        }
+
+        [Fact]
+        public void WallpaperSnapshotCleanupKeepsTheActiveSnapshotAndCapsDiskFiles()
+        {
+            var directory = CreateTempDirectory();
+            try
+            {
+                var snapshots = Enumerable.Range(0, 40)
+                    .Select(index => Path.Combine(directory, "snapshot-" + index + ".png"))
+                    .ToArray();
+                foreach (var path in snapshots) File.WriteAllBytes(path, new byte[] { 1, 2, 3 });
+
+                var active = snapshots[0];
+                File.SetLastWriteTimeUtc(active, DateTime.UtcNow.AddDays(-100));
+                for (var index = 1; index < snapshots.Length; index++)
+                    File.SetLastWriteTimeUtc(snapshots[index], DateTime.UtcNow.AddMinutes(index));
+
+                Win32WallpaperChanger.PruneSnapshots(directory, active, Win32WallpaperChanger.MaximumSnapshotFiles);
+
+                Directory.GetFiles(directory).Should().HaveCount(Win32WallpaperChanger.MaximumSnapshotFiles);
+                File.Exists(active).Should().BeTrue("the active wallpaper must never be pruned");
+            }
+            finally { Directory.Delete(directory, true); }
         }
 
         [Fact]

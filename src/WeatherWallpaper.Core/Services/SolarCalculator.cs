@@ -11,17 +11,21 @@ namespace WeatherWallpaper.Core.Services
 
         public SunWindow GetSunWindow(GeoPoint location, DateTimeOffset date)
         {
-            var day = date.DayOfYear;
+            // Use the location's mean-solar offset, not the PC's time zone. This keeps
+            // day/night decisions tied to the coordinates even for remote locations.
+            var locationOffset = TimeSpan.FromMinutes(Math.Round(location.Longitude * 4.0, MidpointRounding.AwayFromZero));
+            var locationDate = date.ToOffset(locationOffset);
+            var day = locationDate.DayOfYear;
             var longitudeHour = location.Longitude / 15.0;
             var sunrise = CalculateUtcHour(day, location.Latitude, longitudeHour, true, out var state);
-            var localDate = new DateTimeOffset(date.Date, date.Offset);
+            var localDate = new DateTimeOffset(locationDate.Date, locationOffset);
 
             if (state < 0) return new SunWindow(localDate.AddDays(1), localDate.AddDays(2));
             if (state > 0) return new SunWindow(localDate, localDate.AddDays(1));
 
             var sunset = CalculateUtcHour(day, location.Latitude, longitudeHour, false, out _);
-            var sunriseLocal = localDate.AddHours(NormalizeHour(sunrise + date.Offset.TotalHours));
-            var sunsetLocal = localDate.AddHours(NormalizeHour(sunset + date.Offset.TotalHours));
+            var sunriseLocal = localDate.AddHours(NormalizeHour(sunrise + locationOffset.TotalHours));
+            var sunsetLocal = localDate.AddHours(NormalizeHour(sunset + locationOffset.TotalHours));
             if (sunsetLocal <= sunriseLocal) sunsetLocal = sunsetLocal.AddDays(1);
             return new SunWindow(sunriseLocal, sunsetLocal);
         }

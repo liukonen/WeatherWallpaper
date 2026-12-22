@@ -44,20 +44,9 @@ namespace WeatherWallpaper.Infrastructure.Providers
             var pointsUrl = new Uri(string.Format(CultureInfo.InvariantCulture,
                 "https://api.weather.gov/points/{0:R},{1:R}", location.Latitude, location.Longitude));
             var points = Deserialize<NoaaPointsWireDto>(_web.Get(pointsUrl, ProjectUserAgent));
-            var forecast = Deserialize<NoaaForecastWireDto>(_web.Get(NoaaMapper.GetHourlyForecastUri(points), ProjectUserAgent));
-            var period = forecast?.Properties?.Periods;
-            if (period == null || period.Length == 0) throw new FormatException("Weather.gov returned no forecast periods.");
-            var first = period[0];
-            var description = first.ShortForecast ?? string.Empty;
-            var temperature = first.Temperature;
-            if (string.Equals(first.TemperatureUnit, "F", StringComparison.OrdinalIgnoreCase))
-                temperature = (temperature - 32.0) * 5.0 / 9.0;
-            var observedAt = DateTimeOffset.TryParse(first.StartTime, CultureInfo.InvariantCulture,
-                DateTimeStyles.AssumeUniversal, out var parsed) ? parsed : now;
-            yield return new WeatherForecast(
-                observedAt.Date,
-                WeatherDescriptionMapper.Map(description),
-                temperature, temperature, description);
+            var forecastUrl = NoaaMapper.GetForecastUri(points?.Properties?.Forecast);
+            var forecast = Deserialize<NoaaForecastWireDto>(_web.Get(forecastUrl, ProjectUserAgent));
+            return NoaaMapper.MapDailyForecast(forecast);
         }
     }
 }

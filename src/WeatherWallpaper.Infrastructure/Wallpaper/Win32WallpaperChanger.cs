@@ -11,6 +11,7 @@ namespace WeatherWallpaper.Infrastructure.Wallpaper
 {
     public sealed class Win32WallpaperChanger : IWallpaperChanger
     {
+        internal const int MaximumSnapshotFiles = 32;
         private const uint SpiSetDesktopWallpaper = 20;
         private const uint SpifUpdateIniFile = 0x01;
         private const uint SpifSendWinIniChange = 0x02;
@@ -59,6 +60,36 @@ namespace WeatherWallpaper.Infrastructure.Wallpaper
 
             if (!SystemParametersInfo(SpiSetDesktopWallpaper, 0, snapshot, SpifUpdateIniFile | SpifSendWinIniChange))
                 throw new Win32Exception(Marshal.GetLastWin32Error(), "Windows rejected the wallpaper change.");
+
+            PruneSnapshots(_snapshotDirectory, snapshot, MaximumSnapshotFiles);
+        }
+
+        internal static void PruneSnapshots(string directory, string activeSnapshot, int maximumFiles)
+        {
+            if (string.IsNullOrWhiteSpace(directory)) throw new ArgumentException("Snapshot directory is required.", nameof(directory));
+            if (string.IsNullOrWhiteSpace(activeSnapshot)) throw new ArgumentException("Active snapshot path is required.", nameof(activeSnapshot));
+            if (maximumFiles < 1) throw new ArgumentOutOfRangeException(nameof(maximumFiles));
+            if (!Directory.Exists(directory)) return;
+
+            try
+            {
+                var obsolete = Directory.EnumerateFiles(directory)
+                    .Where(path => !string.Equals(Path.GetFullPath(path), Path.GetFullPath(activeSnapshot), StringComparison.OrdinalIgnoreCase))
+                    .Select(path => new FileInfo(path))
+                    .OrderByDescending(file => file.LastWriteTimeUtc)
+                    .Skip(maximumFiles - 1)
+                    .ToArray();
+
+                foreach (var file in obsolete)
+                {
+                    try { file.Delete(); }
+                    catch (IOException) { }
+                    catch (UnauthorizedAccessException) { }
+                }
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            catch (System.Security.SecurityException) { }
         }
 
         [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)]

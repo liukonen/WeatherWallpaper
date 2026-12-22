@@ -53,7 +53,7 @@ namespace WeatherWallpaper.Tests.Core
             var settings = new Mock<IAppSettings>();
             settings.Setup(x => x.GetWallpaperMode()).Returns(WallpaperMode.WeatherAndDayNight);
             var weather = new Mock<IWeatherProvider>();
-            var snapshot = new WeatherSnapshot(WeatherCondition.Rain, now, 11, "Rain");
+            var snapshot = new WeatherSnapshot(WeatherCondition.Drizzle, now, 11, "Drizzle");
             weather.Setup(x => x.GetCurrent(Location, now)).Returns(snapshot);
             var sun = new Mock<ISunWindowProvider>();
             sun.Setup(x => x.GetSunWindow(Location, now)).Returns(new SunWindow(now.AddHours(-12), now.AddHours(-1)));
@@ -72,7 +72,7 @@ namespace WeatherWallpaper.Tests.Core
 
             var result = service.Refresh();
 
-            result.Slot.Should().Be(ThemeSlotKey.ForWeather(WeatherCondition.Rain, DayPeriod.Night));
+            result.Slot.Should().Be(ThemeSlotKey.ForWeather(WeatherCondition.Drizzle, DayPeriod.Night));
             result.Weather.Should().Be(snapshot);
             weather.Verify(x => x.GetCurrent(Location, now), Times.Once);
         }

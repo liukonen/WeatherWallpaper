@@ -5,6 +5,9 @@ namespace WeatherWallpaper.Infrastructure.Providers
     [DataContract]
     public sealed class OpenMeteoWireDto
     {
+        [DataMember(Name = "utc_offset_seconds")]
+        public int UtcOffsetSeconds { get; set; }
+
         [DataMember(Name = "current")]
         public OpenMeteoCurrentWireDto? Current { get; set; }
 
@@ -37,7 +40,7 @@ namespace WeatherWallpaper.Infrastructure.Providers
         [DataMember(Name = "temperature_2m_min")]
         public double[]? Temperature2mMin { get; set; }
 
-        [DataMember(Name = "weathercode")]
+        [DataMember(Name = "weather_code")]
         public int[]? Weathercode { get; set; }
     }
 }

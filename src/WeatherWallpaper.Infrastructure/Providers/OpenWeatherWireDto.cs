@@ -13,6 +13,9 @@ namespace WeatherWallpaper.Infrastructure.Providers
 
         [DataMember(Name = "dt")]
         public long ObservedUnixSeconds { get; set; }
+
+        [DataMember(Name = "timezone")]
+        public int TimezoneOffsetSeconds { get; set; }
     }
 
     [DataContract]

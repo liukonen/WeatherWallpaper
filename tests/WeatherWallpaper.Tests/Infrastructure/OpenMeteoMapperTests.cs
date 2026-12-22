@@ -84,5 +84,34 @@ namespace WeatherWallpaper.Tests.Infrastructure
             Action act = () => OpenMeteoMapper.Map(new OpenMeteoWireDto(), DateTimeOffset.UtcNow);
             act.Should().Throw<FormatException>();
         }
+
+        [Fact]
+        public void KeepsOpenMeteoLocalTimeAndDateAtTheProvidersUtcOffset()
+        {
+            var response = new OpenMeteoWireDto
+            {
+                UtcOffsetSeconds = -7 * 60 * 60,
+                Current = new OpenMeteoCurrentWireDto
+                {
+                    Time = "2026-06-01T12:30",
+                    WeatherCode = 1
+                },
+                Daily = new OpenMeteoDailyWireDto
+                {
+                    Time = new[] { "2026-06-01" },
+                    Temperature2mMax = new[] { 20.0 },
+                    Temperature2mMin = new[] { 10.0 },
+                    Weathercode = new[] { 2 }
+                }
+            };
+
+            var snapshot = OpenMeteoMapper.Map(response, DateTimeOffset.UtcNow);
+            var forecast = System.Linq.Enumerable.Single(OpenMeteoMapper.MapForecast(response, DateTimeOffset.UtcNow));
+
+            snapshot.ObservedAt.Hour.Should().Be(12);
+            snapshot.ObservedAt.Offset.Should().Be(TimeSpan.FromHours(-7));
+            forecast.Date.Date.Should().Be(new DateTime(2026, 6, 1));
+            forecast.Date.Offset.Should().Be(TimeSpan.FromHours(-7));
+        }
     }
 }

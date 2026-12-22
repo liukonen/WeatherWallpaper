@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using WeatherWallpaper.Contracts.Abstractions;
 using WeatherWallpaper.Contracts.Domain;
 using WeatherWallpaper.Core.Services;
@@ -35,17 +36,29 @@ namespace WeatherWallpaper.Desktop
 
             Func<string, IWeatherProvider> weatherFactory = id => DesktopProviderCatalog.CreateWeatherProvider(id, web, settings, cache);
             return new MainApp(settings, themes, resolver, solar, wallpaper, clock, locations,
-                new DesktopIpConsent(), weatherFactory);
+                new DesktopIpConsent(SynchronizationContext.Current ?? new System.Windows.Forms.WindowsFormsSynchronizationContext()), weatherFactory);
         }
 
         private sealed class DesktopIpConsent : ILocationConsent
         {
+            private readonly SynchronizationContext _uiContext;
+
+            public DesktopIpConsent(SynchronizationContext uiContext)
+            {
+                _uiContext = uiContext ?? throw new ArgumentNullException(nameof(uiContext));
+            }
+
             public bool AllowApproximateIpLocation()
             {
-                return System.Windows.Forms.MessageBox.Show(
-                    "Approximate location uses your public IP address and sends it to a geolocation service. Continue?",
-                    "Location privacy", System.Windows.Forms.MessageBoxButtons.YesNo,
-                    System.Windows.Forms.MessageBoxIcon.Question) == System.Windows.Forms.DialogResult.Yes;
+                var allowed = false;
+                _uiContext.Send(_ =>
+                {
+                    allowed = System.Windows.Forms.MessageBox.Show(
+                        "Approximate location uses your public IP address and sends it to a geolocation service. Continue?",
+                        "Location privacy", System.Windows.Forms.MessageBoxButtons.YesNo,
+                        System.Windows.Forms.MessageBoxIcon.Question) == System.Windows.Forms.DialogResult.Yes;
+                }, null);
+                return allowed;
             }
         }
     }
@@ -56,8 +69,7 @@ namespace WeatherWallpaper.Desktop
         {
             new WeatherProviderChoice("open-meteo", "Open-Meteo (global)"),
             new WeatherProviderChoice("weather-gov", "Weather.gov (U.S.)"),
-            new WeatherProviderChoice("open-weather", "OpenWeather"),
-            new WeatherProviderChoice("msweather", "MSN Weather (MSWeather)")
+            new WeatherProviderChoice("open-weather", "OpenWeather")
         };
 
         internal static IWeatherProvider CreateWeatherProvider(string id, IWebClient web, IAppSettings settings, IMemoryCache cache)
@@ -67,7 +79,8 @@ namespace WeatherWallpaper.Desktop
                 case "weather-gov": return new CachingWeatherProvider(new NoaaWeatherProvider(web), cache);
                 case "open-weather": return new CachingWeatherProvider(new OpenWeatherProvider(web, settings), cache);
                 case "open-meteo": return new CachingWeatherProvider(new OpenMeteoWeatherProvider(web), cache);
-                case "msweather": return new CachingWeatherProvider(new MSWeatherProvider(web, settings), cache);
+                // Migrate saved settings that still select the retired MSN provider.
+                case "msweather": return new CachingWeatherProvider(new OpenMeteoWeatherProvider(web), cache);
                 default: throw new ArgumentException("Unknown weather provider id: " + id, nameof(id));
             }
         }

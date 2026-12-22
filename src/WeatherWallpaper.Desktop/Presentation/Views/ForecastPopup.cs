@@ -39,19 +39,47 @@ namespace WeatherWallpaper.Desktop.Presentation.Views
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
-                RowCount = 1 + dayRows.Count + 1, // header + days + OK
-                Padding = new Padding(0)
+                RowCount = 3,
+                Padding = new Padding(0),
+                Margin = new Padding(0)
             };
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 62)); // header
-            for (var i = 0; i < dayRows.Count; i++)
-                layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 56));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); // scrollable forecast content
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 40)); // OK
 
             layout.Controls.Add(CreateHeaderRow(current), 0, 0);
 
-            for (var i = 0; i < dayRows.Count; i++)
-                layout.Controls.Add(CreateDayRow(dayRows[i]), 0, 1 + i);
+            var forecastPanel = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoScroll = true,
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false,
+                Margin = new Padding(0)
+            };
+            if (dayRows.Count == 0)
+            {
+                forecastPanel.Controls.Add(new Label
+                {
+                    Text = "Forecast unavailable. Double-click again after a successful weather refresh.",
+                    AutoSize = false,
+                    Width = 330,
+                    Height = 56,
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    ForeColor = SystemColors.GrayText
+                });
+            }
+            else
+            {
+                foreach (var day in dayRows)
+                {
+                    var row = CreateDayRow(day);
+                    row.Width = 330;
+                    forecastPanel.Controls.Add(row);
+                }
+            }
+            layout.Controls.Add(forecastPanel, 0, 1);
 
             var okButton = new Button
             {
@@ -61,17 +89,15 @@ namespace WeatherWallpaper.Desktop.Presentation.Views
                 Height = 28,
                 Width = 80
             };
-            if (dayRows.Count == 0)
-                layout.Controls.Add(new Label
-                {
-                    Text = "Forecast unavailable. Double-click again after a successful weather refresh.",
-                    Dock = DockStyle.Fill,
-                    TextAlign = ContentAlignment.MiddleCenter,
-                    ForeColor = SystemColors.GrayText
-                }, 0, 1);
-            else
-                layout.Controls.Add(new Control(), 0, 1 + dayRows.Count); // placeholder keeps rows aligned
-            layout.Controls.Add(okButton, 0, 1 + dayRows.Count);
+            var buttonPanel = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                FlowDirection = FlowDirection.RightToLeft,
+                WrapContents = false,
+                Margin = new Padding(0)
+            };
+            buttonPanel.Controls.Add(okButton);
+            layout.Controls.Add(buttonPanel, 0, 2);
 
             Controls.Add(layout);
             AcceptButton = okButton;
@@ -133,8 +159,9 @@ private Image? LoadIconImage(string iconFileName)
         {
             var panel = new Panel { Dock = DockStyle.Fill, Height = 56 };
             var iconImage = LoadIconImage(IconFileFor(forecast.Condition));
-            var dateLabel = forecast.Date.LocalDateTime;
-            var dayName = dateLabel.Date == DateTime.Today ? "Today" : dateLabel.ToString("ddd MMM d");
+            var dateLabel = forecast.Date.Date;
+            var todayAtForecastLocation = DateTimeOffset.UtcNow.ToOffset(forecast.Date.Offset).Date;
+            var dayName = dateLabel == todayAtForecastLocation ? "Today" : dateLabel.ToString("ddd MMM d");
 
             if (iconImage != null)
             {

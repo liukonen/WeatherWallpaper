@@ -14,8 +14,11 @@ $ErrorActionPreference = "Stop"
 
 # 1. Publish Release build
 Write-Host "==> Publishing Release build..." -ForegroundColor Cyan
-$publishOutput = Join-Path $SolutionDir "artifacts\publish"
+$artifactsRoot = Join-Path $SolutionDir "artifacts"
+$buildRoot = Join-Path $artifactsRoot ("msi-build-" + [Guid]::NewGuid().ToString("N"))
+$publishOutput = Join-Path $buildRoot "publish"
 dotnet publish (Join-Path $SolutionDir "src\WeatherWallpaper.Desktop") -c Release -o $publishOutput | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed with exit code $LASTEXITCODE." }
 
 # 2. Stage default theme images
 Write-Host "==> Staging default theme images..." -ForegroundColor Cyan
@@ -25,6 +28,7 @@ Copy-Item (Join-Path $SolutionDir "images\default-theme\night.png") (Join-Path $
 
 # Ensure supporting CSV is shipped
 if (-not (Test-Path (Join-Path $publishOutput "Resources\us-zip-code-latitude-and-longitude.csv"))) {
+    New-Item -ItemType Directory -Force -Path (Join-Path $publishOutput "Resources") | Out-Null
     Copy-Item (Join-Path $SolutionDir "src\WeatherWallpaper.Infrastructure\Resources\us-zip-code-latitude-and-longitude.csv") (Join-Path $publishOutput "Resources") -Force
 }
 
@@ -36,13 +40,15 @@ $fileBlocks = New-Object System.Collections.Generic.List[string]
 foreach ($file in $files) {
     $rel = $file.FullName.Substring($publishDir.Path.Length).TrimStart('\')
     $id = ($rel -replace '[^a-zA-Z0-9_]', '_')
-    $source = $file.FullName
+    $source = [System.Security.SecurityElement]::Escape($file.FullName)
     $fileBlocks.Add("      <Component Id=`"$id`" Guid=`"*`">`n        <File Id=`"$id`" Source=`"$source`" KeyPath=`"yes`" />`n      </Component>")
 }
 
 $componentXml = ($fileBlocks -join "`n")
 
-$wxsPath = Join-Path $SolutionDir "installer\Product.wxs"
+$generatedWxsDirectory = Join-Path $buildRoot "installer"
+New-Item -ItemType Directory -Force -Path $generatedWxsDirectory | Out-Null
+$wxsPath = Join-Path $generatedWxsDirectory "Product.generated.wxs"
 $wxs = @"
 <?xml version="1.0" encoding="UTF-8"?>
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
@@ -59,9 +65,22 @@ $content = $wxs -replace '\{\{components\}\}', $componentXml
 Set-Content -Path $wxsPath -Value $content
 
 # 4. Build MSI
-# Build using wix.exe with binder path pointing to the publish output folder.
+# Generate the build-only authoring under artifacts so this script never rewrites tracked source.
 Write-Host "==> Building MSI..." -ForegroundColor Cyan
-wix build -arch x86 -out $OutputMsi $wxsPath -b $publishOutput -d Version=$Version
+$outputPath = if ([System.IO.Path]::IsPathRooted($OutputMsi)) { $OutputMsi } else { Join-Path $SolutionDir $OutputMsi }
+$outputDirectory = Split-Path -Parent $outputPath
+if (-not [string]::IsNullOrWhiteSpace($outputDirectory)) {
+    New-Item -ItemType Directory -Force -Path $outputDirectory | Out-Null
+}
+Push-Location $SolutionDir
+try {
+    wix build -arch x86 -out $outputPath $wxsPath -b $publishOutput -d Version=$Version
+    if ($LASTEXITCODE -ne 0) { throw "WiX build failed with exit code $LASTEXITCODE." }
+}
+finally {
+    Pop-Location
+    if (Test-Path $buildRoot) { Remove-Item $buildRoot -Recurse -Force }
+}
 
 Write-Host "==> Done:" -ForegroundColor Green
-Write-Host "    $OutputMsi"
+Write-Host "    $outputPath"

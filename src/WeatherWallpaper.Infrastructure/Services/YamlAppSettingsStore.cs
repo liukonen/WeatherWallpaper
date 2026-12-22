@@ -98,6 +98,7 @@ namespace WeatherWallpaper.Infrastructure.Services
             }
 
             _values = _importLegacy ? ImportLegacySettings() : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            if (!_values.ContainsKey("Wallpaper.Mode")) _values["Wallpaper.Mode"] = WallpaperMode.DayNightOnly.ToString();
             if (_values.Count > 0) Persist();
         }
 

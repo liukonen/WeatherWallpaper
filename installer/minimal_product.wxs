@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Id="*" Name="WeatherWallpaper" Version="1.0.0" Manufacturer="liuko" UpgradeCode="*" InstallerVersion="500" Compressed="yes" Scope="perMachine" />
+  <Feature Id="Complete" Level="1">
+    <Component Id="WeatherWallpaperDesktopExe" Guid="*">
+      <File Id="WeatherWallpaperDesktopExeExe" Source="WeatherWallpaper.Desktop.exe" KeyPath="yes" />
+    </Component>
+  </Feature>
+</Wix>

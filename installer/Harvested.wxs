@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Fragment>
+    <Directory>
+      <Directory Id="TARGETDIR" Name="SourceDir">
+        <Directory Id="ProgramFilesFolder">
+          <Directory Id="WEATHERWALLPAPERDIR" Name="WeatherWallpaper">
+            <Directory Id="ICONSDIR" Name="Icons" />
+            <Directory Id="RESOURCESDIR" Name="Resources" />
+            <Directory Id="DEFAULTTHEMEDIR" Name="DefaultTheme" />
+          </Directory>
+          <Directory Id="PROGRAMMENUFOLDER">
+            <Directory Id="WEATHERWALLPAPERPROGMENU" Name="WeatherWallpaper">
+              <Shortcut Id="WEATHERWALLPAPER_SHORTCUT" Name="WeatherWallpaper" Target="[WEATHERWALLPAPERDIR]\WeatherWallpaper.Desktop.exe" WorkingDirectory="WEATHERWALLPAPERDIR" />
+            </Directory>
+          </Directory>
+        </Directory>
+      </Directory>
+    </Directory>
+    <Feature Id="Complete" Title="WeatherWallpaper" Level="1">
+      <ComponentRef Id="DefaultTheme_day_png" />
+      <ComponentRef Id="DefaultTheme_night_png" />
+      <ComponentRef Id="Icons_Clear_day_ico" />
+      <ComponentRef Id="Icons_Clear_night_ico" />
+      <ComponentRef Id="Icons_cloudy_ico" />
+      <ComponentRef Id="Icons_Dark_Clear_day_ico" />
+      <ComponentRef Id="Icons_Dark_Clear_night_ico" />
+      <ComponentRef Id="Icons_Dark_cloudy_ico" />
+      <ComponentRef Id="Icons_Dark_fog_ico" />
+      <ComponentRef Id="Icons_Dark_Frigid_ico" />
+      <ComponentRef Id="Icons_Dark_Hot_ico" />
+      <ComponentRef Id="Icons_Dark_PartlyCloudy_day_ico" />
+      <ComponentRef Id="Icons_Dark_PartlyCloudy_night_ico" />
+      <ComponentRef Id="Icons_Dark_raindrop_ico" />
+      <ComponentRef Id="Icons_Dark_snowflake_ico" />
+      <ComponentRef Id="Icons_Dark_Thunderstorm_ico" />
+      <ComponentRef Id="Icons_Dark_wind_ico" />
+      <ComponentRef Id="Icons_Dark_windsock_ico" />
+      <ComponentRef Id="Icons_fog_ico" />
+      <ComponentRef Id="Icons_Frigid_ico" />
+      <ComponentRef Id="Icons_hot_ico" />
+      <ComponentRef Id="Icons_PartlyCloudy_day_ico" />
+      <ComponentRef Id="Icons_PartlyCloudy_night_ico" />
+      <ComponentRef Id="Icons_raindrop_ico" />
+      <ComponentRef Id="Icons_snowflake_ico" />
+      <ComponentRef Id="Icons_Thunderstorm_ico" />
+      <ComponentRef Id="Icons_wind_ico" />
+      <ComponentRef Id="Icons_windsock_ico" />
+      <ComponentRef Id="Resources_us_zip_code_latitude_and_longitude_csv" />
+      <ComponentRef Id="WeatherWallpaper_Contracts_dll" />
+      <ComponentRef Id="WeatherWallpaper_Core_dll" />
+      <ComponentRef Id="WeatherWallpaper_Desktop_exe" />
+      <ComponentRef Id="WeatherWallpaper_Desktop_exe_config" />
+      <ComponentRef Id="WeatherWallpaper_Infrastructure_dll" />
+      <ComponentRef Id="YamlDotNet_dll" />
+    </Feature>
+    <ComponentGroup Id="HarvestedComponents">
+      <Component Id="DefaultTheme_day_png" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\DefaultTheme\\day.png" />
+      </Component>
+      <Component Id="DefaultTheme_night_png" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\DefaultTheme\\night.png" />
+      </Component>
+      <Component Id="Icons_Clear_day_ico" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\Icons\\Clear_day.ico" />
+      </Component>
+      <Component Id="Icons_Clear_night_ico" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\Icons\\Clear_night.ico" />
+      </Component>
+      <Component Id="Icons_cloudy_ico" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\Icons\\cloudy.ico" />
+      </Component>
+      <Component Id="Icons_Dark_Clear_day_ico" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\Icons\\Dark-Clear_day.ico" />
+      </Component>
+      <Component Id="Icons_Dark_Clear_night_ico" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\Icons\\Dark-Clear_night.ico" />
+      </Component>
+      <Component Id="Icons_Dark_cloudy_ico" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\Icons\\Dark-cloudy.ico" />
+      </Component>
+      <Component Id="Icons_Dark_fog_ico" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\Icons\\Dark-fog.ico" />
+      </Component>
+      <Component Id="Icons_Dark_Frigid_ico" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\Icons\\Dark-Frigid.ico" />
+      </Component>
+      <Component Id="Icons_Dark_Hot_ico" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\Icons\\Dark-Hot.ico" />
+      </Component>
+      <Component Id="Icons_Dark_PartlyCloudy_day_ico" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\Icons\\Dark-PartlyCloudy_day.ico" />
+      </Component>
+      <Component Id="Icons_Dark_PartlyCloudy_night_ico" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\Icons\\Dark-PartlyCloudy_night.ico" />
+      </Component>
+      <Component Id="Icons_Dark_raindrop_ico" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\Icons\\Dark-raindrop.ico" />
+      </Component>
+      <Component Id="Icons_Dark_snowflake_ico" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\Icons\\Dark-snowflake.ico" />
+      </Component>
+      <Component Id="Icons_Dark_Thunderstorm_ico" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\Icons\\Dark-Thunderstorm.ico" />
+      </Component>
+      <Component Id="Icons_Dark_wind_ico" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\Icons\\Dark-wind.ico" />
+      </Component>
+      <Component Id="Icons_Dark_windsock_ico" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\Icons\\Dark-windsock.ico" />
+      </Component>
+      <Component Id="Icons_fog_ico" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\Icons\\fog.ico" />
+      </Component>
+      <Component Id="Icons_Frigid_ico" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\Icons\\Frigid.ico" />
+      </Component>
+      <Component Id="Icons_hot_ico" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\Icons\\hot.ico" />
+      </Component>
+      <Component Id="Icons_PartlyCloudy_day_ico" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\Icons\\PartlyCloudy_day.ico" />
+      </Component>
+      <Component Id="Icons_PartlyCloudy_night_ico" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\Icons\\PartlyCloudy_night.ico" />
+      </Component>
+      <Component Id="Icons_raindrop_ico" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\Icons\\raindrop.ico" />
+      </Component>
+      <Component Id="Icons_snowflake_ico" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\Icons\\snowflake.ico" />
+      </Component>
+      <Component Id="Icons_Thunderstorm_ico" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\Icons\\Thunderstorm.ico" />
+      </Component>
+      <Component Id="Icons_wind_ico" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\Icons\\wind.ico" />
+      </Component>
+      <Component Id="Icons_windsock_ico" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\Icons\\windsock.ico" />
+      </Component>
+      <Component Id="Resources_us_zip_code_latitude_and_longitude_csv" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\Resources\\us-zip-code-latitude-and-longitude.csv" />
+      </Component>
+      <Component Id="WeatherWallpaper_Contracts_dll" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\WeatherWallpaper.Contracts.dll" />
+      </Component>
+      <Component Id="WeatherWallpaper_Core_dll" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\WeatherWallpaper.Core.dll" />
+      </Component>
+      <Component Id="WeatherWallpaper_Desktop_exe" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\WeatherWallpaper.Desktop.exe" />
+      </Component>
+      <Component Id="WeatherWallpaper_Desktop_exe_config" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\WeatherWallpaper.Desktop.exe.config" />
+      </Component>
+      <Component Id="WeatherWallpaper_Infrastructure_dll" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\WeatherWallpaper.Infrastructure.dll" />
+      </Component>
+      <Component Id="YamlDotNet_dll" Guid="*" KeyPath="yes">
+        <File Source="$(var.PublishDir)\YamlDotNet.dll" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+</Wix>

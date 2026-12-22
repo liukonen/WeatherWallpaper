@@ -1,0 +1,44 @@
+name: Build Windows Release
+
+on:
+  push:
+    tags:
+      - '*'
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Publish Release build
+        run: dotnet publish src\WeatherWallpaper.Desktop -c Release -o artifacts\publish
+
+      - name: Stage default theme images
+        run: |
+          New-Item -ItemType Directory -Force -Path artifacts\publish\DefaultTheme | Out-Null
+          Copy-Item images\default-theme\day.png artifacts\publish\DefaultTheme\day.png -Force
+          Copy-Item images\default-theme\night.png artifacts\publish\DefaultTheme\night.png -Force
+          if (-not (Test-Path artifacts\publish\Resources\us-zip-code-latitude-and-longitude.csv)) {
+            Copy-Item src\WeatherWallpaper.Infrastructure\Resources\us-zip-code-latitude-and-longitude.csv artifacts\publish\Resources
+          }
+
+      - name: Create zip artifact
+        run: |
+          $zipPath = "artifacts\WeatherWallpaper-Release.zip"
+          if (Test-Path $zipPath) { Remove-Item $zipPath }
+          Add-Type assembly "System.IO.Compression.FileSystem"
+          [System.IO.Compression.ZipFile]::CreateFromDirectory("artifacts\publish", $zipPath)
+
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WeatherWallpaper-Release
+          path: artifacts\WeatherWallpaper-Release.zip
+          retention-days: 30

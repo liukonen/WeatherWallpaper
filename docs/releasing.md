@@ -1,40 +1,26 @@
-# Windows release and distribution
+# Windows releases
 
-The tag workflow creates a Store-submission MSIX in a temporary staging directory. Release and pull-request builds share `installer/MSIX/Build-Msix.ps1`, so manifest updates and SDK discovery stay in one place.
+Push a numeric version tag such as `v2.1.0` to build and publish a GitHub Release. The workflow runs the test suite, builds the MSI, calculates its SHA-256 checksum, and attaches both `WeatherWallpaper-Setup-2.1.0.msi` and `WeatherWallpaper-Setup-2.1.0.msi.sha256` to the release. No Partner Center or package identity variables are required.
 
-Set these repository **Actions variables** before creating a release tag:
+Users can download the MSI from the repository's **Releases** page and run it. It installs per-user under `%LOCALAPPDATA%\Programs\WeatherWallpaper`, adds a Start Menu shortcut, and offers a “Start WeatherWallpaper with Windows” option that is selected by default. The app files retain their published folder layout. Uninstall it from **Settings → Apps → Installed apps**.
 
-| Variable | Value |
-| --- | --- |
-| `MSIX_IDENTITY_NAME` | Exact package identity name assigned by Partner Center. |
-| `MSIX_PUBLISHER` | Exact publisher string assigned by Partner Center. |
-| `MSIX_PUBLISHER_DISPLAY_NAME` | Publisher name shown to users. |
+To verify a downloaded installer in PowerShell, run `Get-FileHash .\WeatherWallpaper-Setup-2.1.0.msi -Algorithm SHA256` and compare the `Hash` value with the first value in the downloaded `.sha256` file. This detects a damaged or incomplete download; because the checksum is published alongside the installer, it does not independently prove who published either file.
 
-Tags must be numeric versions such as `v1.2.3` or `1.2.3.4`; the workflow writes the corresponding four-part MSIX version.
-The application assembly and default installer version are 2.0.0 (displayed as 2.0 in About).
+The MSI is currently unsigned. Windows may show a SmartScreen warning; signing can be added later. The MSIX files are not used by this release workflow because Store identity/signing is not configured.
 
-## Microsoft Store (current workflow)
+## Build locally
 
-SignPath is not used for the current Store-only release workflow. It packages an unsigned MSIX and uploads it as the `WeatherWallpaper-StoreSubmission-*` Actions artifact. Download that package and submit it through Partner Center. Microsoft re-signs Store MSIX/AppX packages after certification. No unsigned MSIX is published as a public GitHub Release.
+The app targets .NET Framework 4.8. The .NET 8 SDK below is only the build tool used by the release workflow; it does not change the app's target framework. To build locally, install the .NET 8 SDK and WiX Toolset 5.0.2, then add the matching UI extension once:
 
-The separate `installer/build-installer.ps1` utility produces an MSI and is not used by the Store workflow. Its MSI output is unsigned; do not distribute it directly until a trusted MSI signing path is configured.
-The MSI uses WiX's feature tree; select the optional “Start WeatherWallpaper with Windows” feature to add a Startup-folder shortcut. It is not selected by default. With WiX Toolset 5, install the matching UI extension using `wix extension add WixToolset.UI.wixext/5.0.0` before building.
-The Store MSIX registers a Windows startup task disabled by default. Users can enable or disable it in Windows Startup Apps; the package does not create a direct Startup-folder shortcut.
+```powershell
+dotnet tool install --global wix --version 5.0.2
+wix extension add WixToolset.UI.wixext/5.0.2
+```
 
-Use the exact package identity and publisher values from the Store listing. A generic local identity such as `CN=liuko` is not a substitute for the Partner Center identity.
+Build the installer from the repository root:
 
-## Future direct downloads
+```powershell
+.\installer\build-installer.ps1 -Version 2.1.0
+```
 
-SignPath integration is currently commented out in the release workflow. If direct downloads are added later, restore the SignPath steps and configure these repository **Actions variables**:
-
-- `SIGNPATH_ORGANIZATION_ID`
-- `SIGNPATH_PROJECT_SLUG`
-- `SIGNPATH_SIGNING_POLICY_SLUG`
-
-Add `SIGNPATH_API_TOKEN` as a repository **Actions secret**. In SignPath, configure GitHub.com as the trusted build system, link the project/repository, and configure the artifact configuration for the uploaded ZIP-wrapped MSIX artifact. Require manual approval for each signing request. Set `MSIX_PUBLISHER` to the exact subject of the issued certificate.
-
-If direct distribution is enabled later, publish a complete Code signing policy with the real maintainer/reviewer/approver roles before applying to SignPath Foundation.
-
-## CI
-
-Pull requests and branch pushes build and test the solution, collect coverage, and run `MakeAppx` against the package manifest. Tag releases run the tests again before producing a package.
+The output is `artifacts\WeatherWallpaper-Setup.msi` by default, with the checksum at `artifacts\WeatherWallpaper-Setup.msi.sha256`. Override the MSI path with `-OutputMsi` if needed; the checksum uses that path with `.sha256` appended.

@@ -80,4 +80,4 @@ WeatherWallpaper is licensed under the Microsoft Public License (Ms-PL) license.
 
 ## Windows releases
 
-Windows tags are built into unsigned MSIX Store-submission packages. Download the `WeatherWallpaper-StoreSubmission` Actions artifact and submit it through Partner Center; Microsoft signs Store packages after certification. Direct-download SignPath signing is disabled for now.
+Push a version tag such as `v2.1.0` to create a GitHub Release with a downloadable Windows MSI installer and its SHA-256 checksum. See [Windows release instructions](docs/releasing.md) for installation and verification details. The MSI is unsigned, so Windows may show a SmartScreen warning.

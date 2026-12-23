@@ -16,6 +16,7 @@ namespace WeatherWallpaper.Desktop
 {
     public sealed class MainApp : IDisposable
     {
+        private const string WeatherProviderSetting = "Weather.Provider";
         private readonly IAppSettings _settings;
         private readonly FileSystemThemeRepository _themes;
         private readonly ThemeResolver _resolver;
@@ -53,14 +54,15 @@ namespace WeatherWallpaper.Desktop
         private bool _disposed;
         private bool _refreshInProgress;
 
-        public MainApp(IAppSettings settings, FileSystemThemeRepository themes, ThemeResolver resolver,
+        public MainApp(MainAppContext context,
             ISunWindowProvider sun, IWallpaperChanger wallpaper, IClock clock,
             IEnumerable<ILocationProvider> locations, ILocationConsent locationConsent,
             Func<string, IWeatherProvider> weatherFactory)
         {
-            _settings = settings ?? throw new ArgumentNullException(nameof(settings));
-            _themes = themes ?? throw new ArgumentNullException(nameof(themes));
-            _resolver = resolver ?? throw new ArgumentNullException(nameof(resolver));
+            if (context == null) throw new ArgumentNullException(nameof(context));
+            _settings = context.Settings;
+            _themes = context.Themes;
+            _resolver = context.Resolver;
             _sun = sun ?? throw new ArgumentNullException(nameof(sun));
             _wallpaper = wallpaper ?? throw new ArgumentNullException(nameof(wallpaper));
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
@@ -84,7 +86,7 @@ namespace WeatherWallpaper.Desktop
         public void Start()
         {
             _notifyIcon.Visible = true;
-            RefreshWallpaper(showErrors: true);
+            _ = RefreshWallpaper(showErrors: true);
             _timer.Start();
         }
 
@@ -98,7 +100,7 @@ namespace WeatherWallpaper.Desktop
         private void PopulateMenu()
         {
             _contextMenu.Items.Add(new ToolStripMenuItem("Refresh Now", null,
-                (s, e) => RefreshWallpaper(true, forceWeatherRefresh: true)));
+                (s, e) => _ = RefreshWallpaper(true, forceWeatherRefresh: true)));
             _contextMenu.Items.Add(new ToolStripMenuItem("Location...", null, (s, e) => EditLocation()));
             _contextMenu.Items.Add(new ToolStripSeparator());
 
@@ -131,7 +133,7 @@ namespace WeatherWallpaper.Desktop
                 item.Click += (sender, args) =>
                 {
                     _settings.SetWallpaperMode(mode);
-                    RefreshWallpaper(true);
+                    _ = RefreshWallpaper(true);
                 };
                 modeMenu.DropDownItems.Add(item);
             }
@@ -141,11 +143,11 @@ namespace WeatherWallpaper.Desktop
         private void AddWeatherProviderMenu(ToolStripMenuItem settingsMenu)
         {
             var submenu = new ToolStripMenuItem("Weather provider");
-            var selected = _settings.Get("Weather.Provider") ?? "open-meteo";
+            var selected = _settings.Get(WeatherProviderSetting) ?? "open-meteo";
             if (string.Equals(selected, "msweather", StringComparison.OrdinalIgnoreCase))
             {
                 selected = "open-meteo";
-                _settings.Set("Weather.Provider", selected);
+                _settings.Set(WeatherProviderSetting, selected);
             }
             foreach (var provider in DesktopProviderCatalog.WeatherProviders)
             {
@@ -153,8 +155,8 @@ namespace WeatherWallpaper.Desktop
                 item.Click += (sender, args) =>
                 {
                     if (provider.Id == "open-weather") EditOpenWeatherKey();
-                    _settings.Set("Weather.Provider", provider.Id);
-                    RefreshWallpaper(true);
+                    _settings.Set(WeatherProviderSetting, provider.Id);
+                    _ = RefreshWallpaper(true);
                 };
                 submenu.DropDownItems.Add(item);
             }
@@ -170,7 +172,7 @@ namespace WeatherWallpaper.Desktop
                 item.Click += (sender, args) =>
                 {
                     _themes.SetActive(theme.Id);
-                    RefreshWallpaper(true);
+                    _ = RefreshWallpaper(true);
                 };
                 submenu.DropDownItems.Add(item);
             }
@@ -182,7 +184,7 @@ namespace WeatherWallpaper.Desktop
             submenu.DropDownItems.Add(new ToolStripMenuItem("Unload active theme", null, (sender, args) =>
             {
                 if (_themes.ActiveTheme.Id != "default") _themes.Unload(_themes.ActiveTheme.Id);
-                RefreshWallpaper(true);
+                _ = RefreshWallpaper(true);
             }));
             settingsMenu.DropDownItems.Add(submenu);
         }
@@ -197,7 +199,7 @@ namespace WeatherWallpaper.Desktop
             item.CheckedChanged += (sender, args) =>
             {
                 SetUnitTemperature(item.Checked ? "F" : "C");
-                RefreshWallpaper(false);
+                _ = RefreshWallpaper(false);
             };
             settingsMenu.DropDownItems.Add(item);
         }
@@ -243,7 +245,7 @@ namespace WeatherWallpaper.Desktop
                 {
                     if (dialog.ShowDialog() != DialogResult.OK) return;
                     _themes.SetSlotImage(slot, dialog.FileName);
-                    RefreshWallpaper(true);
+                    _ = RefreshWallpaper(true);
                 }
             };
             return item;
@@ -257,7 +259,7 @@ namespace WeatherWallpaper.Desktop
                 try
                 {
                     new ZipThemeImporter(_themes).Import(dialog.FileName);
-                    RefreshWallpaper(true);
+                    _ = RefreshWallpaper(true);
                 }
                 catch (Exception exception) { ShowError(exception); }
             }
@@ -290,7 +292,7 @@ namespace WeatherWallpaper.Desktop
                 try
                 {
                     new LegacyThemeImporter(_themes).ImportLegacyDirectory(dialog.SelectedPath, id, folderName);
-                    RefreshWallpaper(true);
+                    _ = RefreshWallpaper(true);
                 }
                 catch (Exception exception) { ShowError(exception); }
             }
@@ -307,7 +309,7 @@ namespace WeatherWallpaper.Desktop
                 try
                 {
                     new LegacyThemeImporter(_themes).ImportLegacyArchive(dialog.FileName, id, displayName);
-                    RefreshWallpaper(true);
+                    _ = RefreshWallpaper(true);
                 }
                 catch (Exception exception) { ShowError(exception); }
             }
@@ -323,7 +325,7 @@ namespace WeatherWallpaper.Desktop
         {
             using (var dialog = new LocationDialog(_settings, _locations, _locationConsent))
             {
-                if (dialog.ShowDialog() == DialogResult.OK) RefreshWallpaper(true);
+                if (dialog.ShowDialog() == DialogResult.OK) _ = RefreshWallpaper(true);
             }
         }
 
@@ -342,9 +344,8 @@ namespace WeatherWallpaper.Desktop
         {
             var weather = result.Weather;
             var summary = weather?.Summary;
-            if (weather?.TemperatureCelsius.HasValue == true)
+            if (weather?.TemperatureCelsius is double celsius)
             {
-                var celsius = weather.TemperatureCelsius.Value;
                 var unit = GetUnitTemperature();
                 var displayTemp = unit == "F" ? celsius * 9.0 / 5.0 + 32 : celsius;
                 if (!string.IsNullOrEmpty(summary))
@@ -360,7 +361,7 @@ namespace WeatherWallpaper.Desktop
             return "Weather";
         }
 
-        private async void RefreshWallpaper(bool showErrors, bool forceWeatherRefresh = false)
+        private async Task RefreshWallpaper(bool showErrors, bool forceWeatherRefresh = false)
         {
             if (_disposed || _refreshInProgress) return;
 
@@ -372,7 +373,7 @@ namespace WeatherWallpaper.Desktop
                 var mode = _settings.GetWallpaperMode();
                 IWeatherProvider? provider = mode == WallpaperMode.DayNightOnly
                     ? null
-                    : _weatherFactory(_settings.Get("Weather.Provider") ?? "open-meteo");
+                    : _weatherFactory(_settings.Get(WeatherProviderSetting) ?? "open-meteo");
 
                 var location = new LocationConsentService(_settings, _locations, _locationConsent);
                 var refresh = new WallpaperRefreshService(_settings, provider, _sun, location, _resolver, _wallpaper, _clock);
@@ -405,7 +406,7 @@ namespace WeatherWallpaper.Desktop
                 using (var dialog = new LocationDialog(_settings, _locations, _locationConsent))
                 {
                     if (dialog.ShowDialog() == DialogResult.OK)
-                        RefreshWallpaper(true);
+                        await RefreshWallpaper(true);
                 }
             }
         }
@@ -420,7 +421,7 @@ namespace WeatherWallpaper.Desktop
             }
         }
 
-        private void Timer_Tick(object? sender, EventArgs e) => RefreshWallpaper(false);
+        private void Timer_Tick(object? sender, EventArgs e) => _ = RefreshWallpaper(false);
         private static string Truncate(string value) => value.Length <= 63 ? value : value.Substring(0, 63);
         private static void ShowError(Exception exception) => MessageBox.Show(exception.Message, "WeatherWallpaper", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
@@ -428,79 +429,48 @@ namespace WeatherWallpaper.Desktop
         {
             try
             {
-                WeatherCondition? condition = result.Weather?.Condition;
-                DayPeriod period = result.Slot.Period;
-
-                string? iconFile;
-                switch (condition)
-                {
-                    case WeatherCondition.Clear:
-                        iconFile = period == DayPeriod.Day ? "Clear_day.ico" : "Clear_night.ico";
-                        break;
-                    case WeatherCondition.PartlyCloudy:
-                        iconFile = period == DayPeriod.Day ? "PartlyCloudy_day.ico" : "PartlyCloudy_night.ico";
-                        break;
-                    case WeatherCondition.Cloudy:
-                    case WeatherCondition.Fog:
-                        iconFile = "cloudy.ico";
-                        break;
-                    case WeatherCondition.Drizzle:
-                    case WeatherCondition.Rain:
-                        iconFile = "raindrop.ico";
-                        break;
-                    case WeatherCondition.Snow:
-                        iconFile = "snowflake.ico";
-                        break;
-                    case WeatherCondition.Thunderstorm:
-                        iconFile = "Thunderstorm.ico";
-                        break;
-                    default:
-                        iconFile = "Clear_day.ico";
-                        break;
-                }
-
-                if (iconFile != null)
-                {
-                    string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Icons", iconFile);
-                    if (File.Exists(path))
-                    {
-                        Icon icon;
-                        if (_iconCache.TryGetValue(path, out var cachedIcon))
-                        {
-                            icon = cachedIcon;
-                        }
-                        else
-                        {
-                            icon = new Icon(path);
-                            AddToIconCache(path, icon);
-                        }
-                        _notifyIcon.Icon = icon;
-                    }
-                    else
-                    {
-                        // Fallback to a default icon when the expected file is missing
-                        string fallbackPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Icons", "Clear_day.ico");
-                        if (File.Exists(fallbackPath))
-                        {
-                            Icon fallbackIcon;
-                            if (_iconCache.TryGetValue(fallbackPath, out var cachedFallback))
-                            {
-                                fallbackIcon = cachedFallback;
-                            }
-                            else
-                            {
-                                fallbackIcon = new Icon(fallbackPath);
-                                AddToIconCache(fallbackPath, fallbackIcon);
-                            }
-                            _notifyIcon.Icon = fallbackIcon;
-                        }
-                    }
-                }
+                var icon = LoadIcon(GetTrayIconFile(result.Weather?.Condition, result.Slot.Period))
+                    ?? LoadIcon("Clear_day.ico");
+                if (icon != null) _notifyIcon.Icon = icon;
             }
             catch
             {
                 // If icon loading fails, keep existing icon
             }
+        }
+
+        private static string GetTrayIconFile(WeatherCondition? condition, DayPeriod period)
+        {
+            switch (condition)
+            {
+                case WeatherCondition.Clear:
+                    return period == DayPeriod.Day ? "Clear_day.ico" : "Clear_night.ico";
+                case WeatherCondition.PartlyCloudy:
+                    return period == DayPeriod.Day ? "PartlyCloudy_day.ico" : "PartlyCloudy_night.ico";
+                case WeatherCondition.Cloudy:
+                case WeatherCondition.Fog:
+                    return "cloudy.ico";
+                case WeatherCondition.Drizzle:
+                case WeatherCondition.Rain:
+                    return "raindrop.ico";
+                case WeatherCondition.Snow:
+                    return "snowflake.ico";
+                case WeatherCondition.Thunderstorm:
+                    return "Thunderstorm.ico";
+                default:
+                    return "Clear_day.ico";
+            }
+        }
+
+        private Icon? LoadIcon(string fileName)
+        {
+            var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Icons", fileName);
+            if (!File.Exists(path)) return null;
+            if (_iconCache.TryGetValue(path, out var cachedIcon)) return cachedIcon;
+
+            var icon = new Icon(path);
+            AddToIconCache(path, icon);
+            return icon;
         }
 
         private void NotifyIcon_DoubleClick(object sender, EventArgs e)
@@ -535,5 +505,19 @@ namespace WeatherWallpaper.Desktop
             _iconCacheKeys.Clear();
             _disposed = true;
         }
+    }
+
+    public sealed class MainAppContext
+    {
+        public MainAppContext(IAppSettings settings, FileSystemThemeRepository themes, ThemeResolver resolver)
+        {
+            Settings = settings ?? throw new ArgumentNullException(nameof(settings));
+            Themes = themes ?? throw new ArgumentNullException(nameof(themes));
+            Resolver = resolver ?? throw new ArgumentNullException(nameof(resolver));
+        }
+
+        public IAppSettings Settings { get; }
+        public FileSystemThemeRepository Themes { get; }
+        public ThemeResolver Resolver { get; }
     }
 }

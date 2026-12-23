@@ -41,42 +41,63 @@ namespace WeatherWallpaper.Infrastructure.Services
         private static TimeSpan? GetCacheLifetime(HttpWebResponse response)
         {
             var cacheControl = response.Headers["Cache-Control"];
-            long? maxAgeSeconds = null;
-            if (!string.IsNullOrWhiteSpace(cacheControl))
-            {
-                foreach (var rawDirective in cacheControl.Split(','))
-                {
-                    var directive = rawDirective.Trim();
-                    var separator = directive.IndexOf('=');
-                    var name = separator < 0 ? directive : directive.Substring(0, separator).Trim();
-                    if (string.Equals(name, "no-cache", StringComparison.OrdinalIgnoreCase) ||
-                        string.Equals(name, "no-store", StringComparison.OrdinalIgnoreCase))
-                        return TimeSpan.Zero;
-
-                    if (string.Equals(name, "max-age", StringComparison.OrdinalIgnoreCase) && separator >= 0)
-                    {
-                        var value = directive.Substring(separator + 1).Trim().Trim('"');
-                        if (long.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var parsed))
-                            maxAgeSeconds = parsed;
-                    }
-                }
-            }
-
+            if (HasNoCacheDirective(cacheControl)) return TimeSpan.Zero;
+            var maxAgeSeconds = GetMaxAgeSeconds(cacheControl);
             if (maxAgeSeconds.HasValue)
-            {
-                var ageSeconds = ParseSeconds(response.Headers["Age"]);
-                var dateHeader = response.Headers["Date"];
-                if (DateTimeOffset.TryParse(dateHeader, CultureInfo.InvariantCulture,
-                        DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var responseDate))
-                {
-                    var apparentAge = (DateTimeOffset.UtcNow - responseDate).TotalSeconds;
-                    if (apparentAge > ageSeconds) ageSeconds = (long)Math.Floor(apparentAge);
-                }
+                return GetMaxAgeLifetime(response, maxAgeSeconds.Value);
 
-                return BoundedCacheLifetime(maxAgeSeconds.Value - ageSeconds);
+            return GetExpiresLifetime(response.Headers["Expires"]);
+        }
+
+        private static bool HasNoCacheDirective(string? cacheControl)
+        {
+            if (cacheControl == null || string.IsNullOrWhiteSpace(cacheControl)) return false;
+            foreach (var rawDirective in cacheControl.Split(','))
+            {
+                var directive = rawDirective.Trim();
+                var separator = directive.IndexOf('=');
+                var name = separator < 0 ? directive : directive.Substring(0, separator).Trim();
+                if (string.Equals(name, "no-cache", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(name, "no-store", StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
+        }
+
+        private static long? GetMaxAgeSeconds(string? cacheControl)
+        {
+            if (cacheControl == null || string.IsNullOrWhiteSpace(cacheControl)) return null;
+            long? maxAgeSeconds = null;
+            foreach (var rawDirective in cacheControl.Split(','))
+            {
+                var directive = rawDirective.Trim();
+                var separator = directive.IndexOf('=');
+                if (separator < 0 || !string.Equals(directive.Substring(0, separator).Trim(), "max-age",
+                        StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                var value = directive.Substring(separator + 1).Trim().Trim('"');
+                if (long.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var parsed))
+                    maxAgeSeconds = parsed;
+            }
+            return maxAgeSeconds;
+        }
+
+        private static TimeSpan GetMaxAgeLifetime(HttpWebResponse response, long maxAgeSeconds)
+        {
+            var ageSeconds = ParseSeconds(response.Headers["Age"]);
+            if (DateTimeOffset.TryParse(response.Headers["Date"], CultureInfo.InvariantCulture,
+                    DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var responseDate))
+            {
+                var apparentAge = (DateTimeOffset.UtcNow - responseDate).TotalSeconds;
+                if (apparentAge > ageSeconds) ageSeconds = (long)Math.Floor(apparentAge);
             }
 
-            var expiresHeader = response.Headers["Expires"];
+            return BoundedCacheLifetime(maxAgeSeconds - ageSeconds);
+        }
+
+        private static TimeSpan? GetExpiresLifetime(string? expiresHeader)
+        {
             if (DateTimeOffset.TryParse(expiresHeader, CultureInfo.InvariantCulture,
                     DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var expires))
                 return BoundedCacheLifetime((long)Math.Floor((expires - DateTimeOffset.UtcNow).TotalSeconds));

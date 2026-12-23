@@ -18,7 +18,7 @@ namespace WeatherWallpaper.Contracts.Domain
         public double Latitude { get; }
         public double Longitude { get; }
 
-        public bool Equals(GeoPoint other) => Latitude.Equals(other.Latitude) && Longitude.Equals(other.Longitude);
+        public bool Equals(GeoPoint other) => Latitude.CompareTo(other.Latitude) == 0 && Longitude.CompareTo(other.Longitude) == 0;
         public override bool Equals(object? obj) => obj is GeoPoint other && Equals(other);
         public override int GetHashCode() => (Latitude.GetHashCode() * 397) ^ Longitude.GetHashCode();
         public override string ToString() => string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:R},{1:R}", Latitude, Longitude);

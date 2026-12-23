@@ -27,8 +27,8 @@ namespace WeatherWallpaper.Infrastructure.Providers
                 !results.TryGetValue("sunrise", out var sunriseValue) || !results.TryGetValue("sunset", out var sunsetValue))
                 throw new FormatException("The sunrise/sunset API returned an unexpected payload.");
 
-            var sunrise = DateTimeOffset.Parse(Convert.ToString(sunriseValue, CultureInfo.InvariantCulture)!, CultureInfo.InvariantCulture);
-            var sunset = DateTimeOffset.Parse(Convert.ToString(sunsetValue, CultureInfo.InvariantCulture)!, CultureInfo.InvariantCulture);
+            var sunrise = DateTimeOffset.Parse(Convert.ToString(sunriseValue, CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+            var sunset = DateTimeOffset.Parse(Convert.ToString(sunsetValue, CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
             return new SunWindow(sunrise, sunset);
         }
     }

@@ -10,6 +10,7 @@ namespace WeatherWallpaper.Desktop
 {
     internal sealed class LocationDialog : Form
     {
+        private const string LocationCaption = "Location";
         private readonly IAppSettings _settings;
         private readonly ILocationProvider[] _providers;
         private readonly ILocationConsent _consent;
@@ -24,7 +25,7 @@ namespace WeatherWallpaper.Desktop
             _settings = settings;
             _providers = providers.ToArray();
             _consent = consent;
-            Text = "Location";
+            Text = LocationCaption;
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MinimizeBox = false;
@@ -87,12 +88,12 @@ namespace WeatherWallpaper.Desktop
             {
                 if (id == "system")
                 {
-                    MessageBox.Show("Windows location services are not available. Please enable location services in Windows Settings or use IP/ZIP instead.", "Location",
+                    MessageBox.Show("Windows location services are not available. Please enable location services in Windows Settings or use IP/ZIP instead.", LocationCaption,
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 else
                 {
-                    MessageBox.Show("That location source did not return a valid location.", "Location",
+                    MessageBox.Show("That location source did not return a valid location.", LocationCaption,
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 return;
@@ -117,7 +118,7 @@ namespace WeatherWallpaper.Desktop
             var location = provider.TryGetLocation();
             if (!location.HasValue)
             {
-                MessageBox.Show("That US ZIP code was not found in the bundled data.", "Location",
+                MessageBox.Show("That US ZIP code was not found in the bundled data.", LocationCaption,
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
@@ -131,14 +132,14 @@ namespace WeatherWallpaper.Desktop
                 !double.TryParse(_longitude.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out var longitude) &&
                 !double.TryParse(_longitude.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out longitude))
             {
-                MessageBox.Show("Enter valid latitude and longitude numbers.", "Location", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Enter valid latitude and longitude numbers.", LocationCaption, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             try { SaveLocation(new GeoPoint(latitude, longitude)); }
             catch (ArgumentOutOfRangeException exception)
             {
-                MessageBox.Show(exception.Message, "Location", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(exception.Message, LocationCaption, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 

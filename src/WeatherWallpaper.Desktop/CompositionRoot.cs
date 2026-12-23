@@ -35,7 +35,7 @@ namespace WeatherWallpaper.Desktop
             };
 
             Func<string, IWeatherProvider> weatherFactory = id => DesktopProviderCatalog.CreateWeatherProvider(id, web, settings, cache);
-            return new MainApp(settings, themes, resolver, solar, wallpaper, clock, locations,
+            return new MainApp(new MainAppContext(settings, themes, resolver), solar, wallpaper, clock, locations,
                 new DesktopIpConsent(SynchronizationContext.Current ?? new System.Windows.Forms.WindowsFormsSynchronizationContext()), weatherFactory);
         }
 

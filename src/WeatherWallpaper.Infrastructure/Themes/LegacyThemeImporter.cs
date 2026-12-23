@@ -48,7 +48,7 @@ namespace WeatherWallpaper.Infrastructure.Themes
                 var config = _parser.Serialize(manifest);
                 manifest = _parser.Parse(config);
                 File.WriteAllText(Path.Combine(staging, "config.yml"), config);
-                _parser.ValidateAssets(manifest, staging);
+                ThemeConfigParser.ValidateAssets(manifest, staging);
 
                 var destination = _repository.GetThemeDirectory(manifest.Id);
                 if (Directory.Exists(destination)) throw new IOException("A theme with this id is already installed.");
@@ -72,34 +72,7 @@ namespace WeatherWallpaper.Infrastructure.Themes
             Directory.CreateDirectory(staging);
             try
             {
-                using (var file = File.OpenRead(archivePath))
-                using (var archive = new ZipArchive(file, ZipArchiveMode.Read, false))
-                {
-                    if (archive.Entries.Count == 0 || archive.Entries.Count > MaximumLegacyEntries)
-                        throw new InvalidDataException("Legacy archive has an invalid number of entries.");
-                    long expanded = 0;
-                    foreach (var entry in archive.Entries)
-                    {
-                        var path = SafeLegacyArchivePath(staging, entry.FullName);
-                        if (((entry.ExternalAttributes >> 16) & 0xF000) == 0xA000)
-                            throw new InvalidDataException("Symbolic links are not allowed in legacy themes.");
-                        if (entry.FullName.EndsWith("/", StringComparison.Ordinal))
-                        {
-                            Directory.CreateDirectory(path);
-                            continue;
-                        }
-                        var isXml = string.Equals(entry.FullName, "theme.xml", StringComparison.OrdinalIgnoreCase);
-                        if (!isXml && !ZipThemeImporter.AllowedImageExtensions.Contains(Path.GetExtension(entry.FullName), StringComparer.OrdinalIgnoreCase))
-                            throw new InvalidDataException("Legacy archive may contain only theme.xml and image files.");
-                        var limit = isXml ? 4 * 1024 * 1024 : MaximumLegacyEntryBytes;
-                        if (entry.Length > limit || expanded + entry.Length > MaximumLegacyExpandedBytes)
-                            throw new InvalidDataException("Legacy archive exceeds an entry or expanded-size limit.");
-                        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-                        expanded += CopyBounded(entry, path, limit);
-                        if (expanded > MaximumLegacyExpandedBytes)
-                            throw new InvalidDataException("Legacy archive exceeds the expanded-size limit.");
-                    }
-                }
+                ExtractLegacyArchive(archivePath, staging);
                 return ImportLegacyDirectory(staging, themeId, displayName);
             }
             finally
@@ -108,13 +81,50 @@ namespace WeatherWallpaper.Infrastructure.Themes
             }
         }
 
+        private static void ExtractLegacyArchive(string archivePath, string staging)
+        {
+            using (var file = File.OpenRead(archivePath))
+            using (var archive = new ZipArchive(file, ZipArchiveMode.Read, false))
+            {
+                if (archive.Entries.Count == 0 || archive.Entries.Count > MaximumLegacyEntries)
+                    throw new InvalidDataException("Legacy archive has an invalid number of entries.");
+                long expanded = 0;
+                foreach (var entry in archive.Entries)
+                    expanded = ExtractLegacyEntry(entry, staging, expanded);
+            }
+        }
+
+        private static long ExtractLegacyEntry(ZipArchiveEntry entry, string staging, long expanded)
+        {
+            var path = SafeLegacyArchivePath(staging, entry.FullName);
+            if (((entry.ExternalAttributes >> 16) & 0xF000) == 0xA000)
+                throw new InvalidDataException("Symbolic links are not allowed in legacy themes.");
+            if (entry.FullName.EndsWith("/", StringComparison.Ordinal))
+            {
+                Directory.CreateDirectory(path);
+                return expanded;
+            }
+
+            var isXml = string.Equals(entry.FullName, "theme.xml", StringComparison.OrdinalIgnoreCase);
+            if (!isXml && !ZipThemeImporter.AllowedImageExtensions.Contains(Path.GetExtension(entry.FullName), StringComparer.OrdinalIgnoreCase))
+                throw new InvalidDataException("Legacy archive may contain only theme.xml and image files.");
+            var limit = isXml ? 4 * 1024 * 1024 : MaximumLegacyEntryBytes;
+            if (entry.Length > limit || expanded + entry.Length > MaximumLegacyExpandedBytes)
+                throw new InvalidDataException("Legacy archive exceeds an entry or expanded-size limit.");
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            expanded += CopyBounded(entry, path, limit);
+            if (expanded > MaximumLegacyExpandedBytes)
+                throw new InvalidDataException("Legacy archive exceeds the expanded-size limit.");
+            return expanded;
+        }
+
         public static void ValidateArchiveSize(long compressedSize)
         {
             if (compressedSize < 0 || compressedSize > MaximumLegacyArchiveBytes)
                 throw new InvalidDataException("Legacy theme archive exceeds the compressed-size limit.");
         }
 
-        private void ImportThemeXml(string xmlPath, string sourceRoot, string staging,
+        private static void ImportThemeXml(string xmlPath, string sourceRoot, string staging,
             ISet<string> copiedFiles, LegacyCopyBudget budget, IDictionary<ThemeSlotKey, string> slots)
         {
             var xmlSettings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 1024 * 1024 };
@@ -127,14 +137,14 @@ namespace WeatherWallpaper.Infrastructure.Themes
                     budget.CountEntry();
                     var path = element.Value?.Trim();
                     var key = ParseLegacySlot(element.Name.LocalName);
-                    if (!key.HasValue || string.IsNullOrWhiteSpace(path)) continue;
-                    var asset = CopyLegacyAsset(path!, sourceRoot, staging, copiedFiles, budget);
+                    if (path == null || !key.HasValue || string.IsNullOrWhiteSpace(path)) continue;
+                    var asset = CopyLegacyAsset(path, sourceRoot, staging, copiedFiles, budget);
                     if (asset != null) slots[key.Value] = asset;
                 }
             }
         }
 
-        private void ImportLooseImages(string sourceRoot, string staging, ISet<string> copiedFiles,
+        private static void ImportLooseImages(string sourceRoot, string staging, ISet<string> copiedFiles,
             LegacyCopyBudget budget, IDictionary<ThemeSlotKey, string> slots)
         {
             foreach (var file in Directory.EnumerateFiles(sourceRoot, "*", SearchOption.TopDirectoryOnly))
@@ -234,7 +244,10 @@ namespace WeatherWallpaper.Infrastructure.Themes
             var lower = key.ToLowerInvariant().Replace('_', '-');
             var parts = lower.Split('-');
             if (parts.Length < 2) return null;
-            var period = parts[0] == "day" ? DayPeriod.Day : parts[0] == "night" ? DayPeriod.Night : (DayPeriod?)null;
+            DayPeriod? period;
+            if (parts[0] == "day") period = DayPeriod.Day;
+            else if (parts[0] == "night") period = DayPeriod.Night;
+            else period = null;
             if (!period.HasValue) return null;
             if (parts.Length == 2 && parts[1] == "daynight") return ThemeSlotKey.ForDayNight(period.Value);
             var conditionText = string.Concat(parts.Skip(1));

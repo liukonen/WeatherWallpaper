@@ -83,7 +83,7 @@ namespace WeatherWallpaper.Infrastructure.Providers
                 var highSource = highPeriods.OrderByDescending(period => ToCelsius(period)).First();
                 var lowSource = lowPeriods.OrderBy(period => ToCelsius(period)).First();
                 var conditionSource = daytime.FirstOrDefault() ?? day[0];
-                var parsedStart = DateTimeOffset.Parse(conditionSource.StartTime!, CultureInfo.InvariantCulture,
+                var parsedStart = DateTimeOffset.Parse(conditionSource.StartTime, CultureInfo.InvariantCulture,
                     DateTimeStyles.None);
                 var summary = conditionSource.ShortForecast ?? string.Empty;
 

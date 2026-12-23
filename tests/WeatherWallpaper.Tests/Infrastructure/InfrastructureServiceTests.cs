@@ -20,12 +20,11 @@ namespace WeatherWallpaper.Tests.Infrastructure
         [Fact]
         public void DpapiProtectorRoundTripsSecretByPurpose()
         {
-            var protector = new DpapiProtector();
-            var encrypted = protector.Protect("test-secret", "OpenWeather.ApiKey");
+            var encrypted = DpapiProtector.Protect("test-secret", "OpenWeather.ApiKey");
 
             encrypted.Should().NotContain("test-secret");
-            protector.Unprotect(encrypted, "OpenWeather.ApiKey").Should().Be("test-secret");
-            Action wrongPurpose = () => protector.Unprotect(encrypted, "different-key");
+            DpapiProtector.Unprotect(encrypted, "OpenWeather.ApiKey").Should().Be("test-secret");
+            Action wrongPurpose = () => DpapiProtector.Unprotect(encrypted, "different-key");
             wrongPurpose.Should().Throw<System.Security.Cryptography.CryptographicException>();
         }
 
@@ -126,7 +125,7 @@ namespace WeatherWallpaper.Tests.Infrastructure
         public void SystemClockReturnsAnOffsetAwareCurrentTime()
         {
             var before = DateTimeOffset.Now.AddSeconds(-1);
-            var actual = new SystemClock().Now;
+            var actual = SystemClock.Now;
             actual.Should().BeAfter(before);
             actual.Offset.Should().Be(DateTimeOffset.Now.Offset);
         }

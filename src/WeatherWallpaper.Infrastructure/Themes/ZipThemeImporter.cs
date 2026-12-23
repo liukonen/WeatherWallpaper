@@ -37,46 +37,7 @@ namespace WeatherWallpaper.Infrastructure.Themes
             Directory.CreateDirectory(staging);
             try
             {
-                ThemeManifest manifest;
-                using (var file = File.OpenRead(archivePath))
-                using (var archive = new ZipArchive(file, ZipArchiveMode.Read, false))
-                {
-                    if (archive.Entries.Count == 0 || archive.Entries.Count > MaximumEntries)
-                        throw new InvalidDataException("Theme archive has an invalid number of entries.");
-
-                    var configs = archive.Entries.Where(entry => string.Equals(entry.FullName, "config.yml", StringComparison.Ordinal)).ToArray();
-                    if (configs.Length != 1) throw new InvalidDataException("Theme archive must contain exactly one root config.yml.");
-
-                    long totalBytes = 0;
-                    foreach (var entry in archive.Entries)
-                    {
-                        var entryPath = ValidateEntryPath(staging, entry.FullName);
-                        if (IsSymbolicLink(entry)) throw new InvalidDataException("Symbolic links are not allowed in themes.");
-                        if (entry.FullName.EndsWith("/", StringComparison.Ordinal))
-                        {
-                            Directory.CreateDirectory(entryPath);
-                            continue;
-                        }
-
-                        var isConfig = string.Equals(entry.FullName, "config.yml", StringComparison.Ordinal);
-                        if (!isConfig && !AllowedImageExtensions.Contains(Path.GetExtension(entry.FullName), StringComparer.OrdinalIgnoreCase))
-                            throw new InvalidDataException("Theme archives may contain only config.yml and allowed image files.");
-                        var perEntryLimit = isConfig ? MaximumConfigBytes : MaximumEntryBytes;
-                        if (entry.Length < 0 || entry.Length > perEntryLimit)
-                            throw new InvalidDataException("Theme entry exceeds its size limit: " + entry.FullName);
-                        if (totalBytes + entry.Length > MaximumExpandedBytes)
-                            throw new InvalidDataException("Theme archive exceeds the expanded-size limit.");
-
-                        Directory.CreateDirectory(Path.GetDirectoryName(entryPath)!);
-                        totalBytes += CopyBounded(entry, entryPath, perEntryLimit);
-                        if (totalBytes > MaximumExpandedBytes)
-                            throw new InvalidDataException("Theme archive exceeds the expanded-size limit.");
-                        if (!isConfig) ThemeImageValidator.Validate(entryPath);
-                    }
-
-                    manifest = _parser.Parse(File.ReadAllText(Path.Combine(staging, "config.yml"), Encoding.UTF8));
-                    _parser.ValidateAssets(manifest, staging);
-                }
+                var manifest = ExtractArchive(archivePath, staging);
 
                 var destination = _repository.GetThemeDirectory(manifest.Id);
                 if (Directory.Exists(destination)) throw new IOException("A theme with this id is already installed.");
@@ -88,6 +49,65 @@ namespace WeatherWallpaper.Infrastructure.Themes
             {
                 if (Directory.Exists(staging)) Directory.Delete(staging, true);
             }
+        }
+
+        private ThemeManifest ExtractArchive(string archivePath, string staging)
+        {
+            using (var file = File.OpenRead(archivePath))
+            using (var archive = new ZipArchive(file, ZipArchiveMode.Read, false))
+            {
+                ValidateArchiveEntries(archive);
+                long totalBytes = 0;
+                foreach (var entry in archive.Entries)
+                    ExtractEntry(entry, staging, ref totalBytes);
+            }
+
+            var manifest = _parser.Parse(File.ReadAllText(Path.Combine(staging, "config.yml"), Encoding.UTF8));
+            ThemeConfigParser.ValidateAssets(manifest, staging);
+            return manifest;
+        }
+
+        private static void ValidateArchiveEntries(ZipArchive archive)
+        {
+            if (archive.Entries.Count == 0 || archive.Entries.Count > MaximumEntries)
+                throw new InvalidDataException("Theme archive has an invalid number of entries.");
+            var configs = archive.Entries.Where(entry => string.Equals(entry.FullName, "config.yml", StringComparison.Ordinal)).ToArray();
+            if (configs.Length != 1) throw new InvalidDataException("Theme archive must contain exactly one root config.yml.");
+        }
+
+        private static void ExtractEntry(ZipArchiveEntry entry, string staging, ref long totalBytes)
+        {
+            var entryPath = ValidateEntryPath(staging, entry.FullName);
+            if (IsSymbolicLink(entry)) throw new InvalidDataException("Symbolic links are not allowed in themes.");
+            if (entry.FullName.EndsWith("/", StringComparison.Ordinal))
+            {
+                Directory.CreateDirectory(entryPath);
+                return;
+            }
+
+            var isConfig = string.Equals(entry.FullName, "config.yml", StringComparison.Ordinal);
+            ValidateEntryType(entry, isConfig);
+            var perEntryLimit = isConfig ? MaximumConfigBytes : MaximumEntryBytes;
+            ValidateEntrySize(entry, perEntryLimit, totalBytes);
+            Directory.CreateDirectory(Path.GetDirectoryName(entryPath));
+            totalBytes += CopyBounded(entry, entryPath, perEntryLimit);
+            if (totalBytes > MaximumExpandedBytes)
+                throw new InvalidDataException("Theme archive exceeds the expanded-size limit.");
+            if (!isConfig) ThemeImageValidator.Validate(entryPath);
+        }
+
+        private static void ValidateEntryType(ZipArchiveEntry entry, bool isConfig)
+        {
+            if (!isConfig && !AllowedImageExtensions.Contains(Path.GetExtension(entry.FullName), StringComparer.OrdinalIgnoreCase))
+                throw new InvalidDataException("Theme archives may contain only config.yml and allowed image files.");
+        }
+
+        private static void ValidateEntrySize(ZipArchiveEntry entry, int limit, long totalBytes)
+        {
+            if (entry.Length < 0 || entry.Length > limit)
+                throw new InvalidDataException("Theme entry exceeds its size limit: " + entry.FullName);
+            if (totalBytes + entry.Length > MaximumExpandedBytes)
+                throw new InvalidDataException("Theme archive exceeds the expanded-size limit.");
         }
 
         private static string ValidateEntryPath(string root, string entryName)

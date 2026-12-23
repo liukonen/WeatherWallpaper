@@ -10,6 +10,9 @@ namespace WeatherWallpaper.Infrastructure.Themes
 {
     public sealed class FileSystemThemeRepository : IThemeRepository
     {
+        private const string ConfigFileName = "config.yml";
+        private const string DefaultThemeId = "default";
+        private const string ActiveThemeSetting = "Theme.Active";
         private static readonly byte[] PlaceholderPng = Convert.FromBase64String(
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/pyoAAAAASUVORK5CYII=");
         private readonly IAppSettings _settings;
@@ -38,13 +41,13 @@ namespace WeatherWallpaper.Infrastructure.Themes
             var manifests = new Dictionary<string, ThemeManifest>(StringComparer.OrdinalIgnoreCase);
             foreach (var directory in Directory.EnumerateDirectories(ThemesRoot))
             {
-                var configPath = Path.Combine(directory, "config.yml");
+                var configPath = Path.Combine(directory, ConfigFileName);
                 if (!File.Exists(configPath)) continue;
                 try
                 {
                     var manifest = _parser.Parse(File.ReadAllText(configPath));
                     if (!string.Equals(Path.GetFileName(directory), manifest.Id, StringComparison.OrdinalIgnoreCase)) continue;
-                    _parser.ValidateAssets(manifest, directory);
+                    ThemeConfigParser.ValidateAssets(manifest, directory);
                     manifests[manifest.Id] = manifest;
                 }
                 catch (Exception exception) when (exception is InvalidDataException || exception is IOException || exception is YamlDotNet.Core.YamlException)
@@ -53,15 +56,15 @@ namespace WeatherWallpaper.Infrastructure.Themes
                 }
             }
 
-            if (!manifests.ContainsKey("default"))
-                throw new InvalidDataException("The default theme is missing or invalid.");
+            if (!manifests.ContainsKey(DefaultThemeId))
+                throw new InvalidDataException("The " + DefaultThemeId + " theme is missing or invalid.");
 
-            var configuredActive = _settings.Get("Theme.Active");
-            var active = configuredActive != null && manifests.ContainsKey(configuredActive) ? configuredActive : "default";
-            var catalog = new ThemeCatalog(manifests, "default", active);
+            var configuredActive = _settings.Get(ActiveThemeSetting);
+            var active = configuredActive != null && manifests.ContainsKey(configuredActive) ? configuredActive : DefaultThemeId;
+            var catalog = new ThemeCatalog(manifests, DefaultThemeId, active);
             Interlocked.Exchange(ref _catalog, catalog);
             if (!string.Equals(configuredActive, active, StringComparison.OrdinalIgnoreCase))
-                _settings.Set("Theme.Active", active);
+                _settings.Set(ActiveThemeSetting, active);
         }
 
         public string GetAssetPath(ThemeManifest theme, string relativePath)
@@ -75,11 +78,47 @@ namespace WeatherWallpaper.Infrastructure.Themes
         public void SetActive(string themeId)
         {
             if (!Catalog.Themes.ContainsKey(themeId)) throw new KeyNotFoundException("Theme is not installed: " + themeId);
-            _settings.Set("Theme.Active", themeId);
+            _settings.Set(ActiveThemeSetting, themeId);
             RefreshCatalog();
         }
 
         public void SetSlotImage(ThemeSlotKey key, string sourceImagePath)
+        {
+            var extension = ValidateImage(sourceImagePath);
+            var customId = "custom";
+            var customDirectory = GetThemeDirectory(customId);
+            var slots = new Dictionary<ThemeSlotKey, string>();
+            var fallbacks = new Dictionary<ThemeSlotKey, ThemeSlotKey[]>();
+            var existing = ReadCustomTheme(customDirectory);
+            if (existing != null)
+                CopyThemeDefinition(existing, slots, fallbacks);
+            else
+                CopyActiveTheme(customDirectory, slots, fallbacks);
+
+            var targetRelative = "images/" + key.ToString().Replace('/', '-') + extension.ToLowerInvariant();
+            var targetPath = ThemeConfigParser.ResolveAssetPath(customDirectory, targetRelative);
+            Directory.CreateDirectory(Path.GetDirectoryName(targetPath));
+            File.Copy(sourceImagePath, targetPath, true);
+            slots[key] = targetRelative;
+
+            var manifest = new ThemeManifest(customId, "Custom", slots, fallbacks);
+            var temporary = Path.Combine(customDirectory, "config.yml.tmp");
+            try
+            {
+                File.WriteAllText(temporary, _parser.Serialize(manifest));
+                var configPath = Path.Combine(customDirectory, ConfigFileName);
+                if (File.Exists(configPath)) File.Replace(temporary, configPath, null);
+                else File.Move(temporary, configPath);
+            }
+            finally
+            {
+                if (File.Exists(temporary)) File.Delete(temporary);
+            }
+            _settings.Set(ActiveThemeSetting, customId);
+            RefreshCatalog();
+        }
+
+        private static string ValidateImage(string sourceImagePath)
         {
             if (string.IsNullOrWhiteSpace(sourceImagePath) || !File.Exists(sourceImagePath))
                 throw new FileNotFoundException("The selected theme image was not found.", sourceImagePath);
@@ -89,65 +128,48 @@ namespace WeatherWallpaper.Infrastructure.Themes
             if (new FileInfo(sourceImagePath).Length > ZipThemeImporter.MaximumEntryBytes)
                 throw new InvalidDataException("Selected theme image exceeds the supported size.");
             ThemeImageValidator.Validate(sourceImagePath);
+            return extension;
+        }
 
-            var customId = "custom";
-            var customDirectory = GetThemeDirectory(customId);
-            ThemeManifest manifest;
-            var slots = new Dictionary<ThemeSlotKey, string>();
-            var fallbacks = new Dictionary<ThemeSlotKey, ThemeSlotKey[]>();
-            if (Directory.Exists(customDirectory) && File.Exists(Path.Combine(customDirectory, "config.yml")))
-            {
-                manifest = _parser.Parse(File.ReadAllText(Path.Combine(customDirectory, "config.yml")));
-                foreach (var slot in manifest.Slots) slots[slot.Key] = slot.Value;
-                foreach (var fallback in manifest.Fallbacks) fallbacks[fallback.Key] = fallback.Value.ToArray();
-            }
-            else
-            {
-                Directory.CreateDirectory(Path.Combine(customDirectory, "images"));
-                var sourceTheme = ActiveTheme;
-                foreach (var slot in sourceTheme.Slots)
-                {
-                    var relative = slot.Value;
-                    var destination = ThemeConfigParser.ResolveAssetPath(customDirectory, relative);
-                    Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-                    File.Copy(GetAssetPath(sourceTheme, relative), destination, true);
-                    slots[slot.Key] = relative;
-                }
-                foreach (var fallback in sourceTheme.Fallbacks) fallbacks[fallback.Key] = fallback.Value.ToArray();
-                manifest = new ThemeManifest(customId, "Custom", slots, fallbacks);
-            }
+        private ThemeManifest? ReadCustomTheme(string customDirectory)
+        {
+            var configPath = Path.Combine(customDirectory, ConfigFileName);
+            return Directory.Exists(customDirectory) && File.Exists(configPath)
+                ? _parser.Parse(File.ReadAllText(configPath))
+                : null;
+        }
 
-            var targetRelative = "images/" + key.ToString().Replace('/', '-') + extension.ToLowerInvariant();
-            var targetPath = ThemeConfigParser.ResolveAssetPath(customDirectory, targetRelative);
-            Directory.CreateDirectory(Path.GetDirectoryName(targetPath)!);
-            File.Copy(sourceImagePath, targetPath, true);
-            slots[key] = targetRelative;
+        private static void CopyThemeDefinition(ThemeManifest manifest,
+            IDictionary<ThemeSlotKey, string> slots, IDictionary<ThemeSlotKey, ThemeSlotKey[]> fallbacks)
+        {
+            foreach (var slot in manifest.Slots) slots[slot.Key] = slot.Value;
+            foreach (var fallback in manifest.Fallbacks) fallbacks[fallback.Key] = fallback.Value.ToArray();
+        }
 
-            manifest = new ThemeManifest(customId, "Custom", slots, fallbacks);
-            var temporary = Path.Combine(customDirectory, "config.yml.tmp");
-            try
+        private void CopyActiveTheme(string customDirectory,
+            IDictionary<ThemeSlotKey, string> slots, IDictionary<ThemeSlotKey, ThemeSlotKey[]> fallbacks)
+        {
+            Directory.CreateDirectory(Path.Combine(customDirectory, "images"));
+            var sourceTheme = ActiveTheme;
+            foreach (var slot in sourceTheme.Slots)
             {
-                File.WriteAllText(temporary, _parser.Serialize(manifest));
-                var configPath = Path.Combine(customDirectory, "config.yml");
-                if (File.Exists(configPath)) File.Replace(temporary, configPath, null);
-                else File.Move(temporary, configPath);
+                var relative = slot.Value;
+                var destination = ThemeConfigParser.ResolveAssetPath(customDirectory, relative);
+                Directory.CreateDirectory(Path.GetDirectoryName(destination));
+                File.Copy(GetAssetPath(sourceTheme, relative), destination, true);
+                slots[slot.Key] = relative;
             }
-            finally
-            {
-                if (File.Exists(temporary)) File.Delete(temporary);
-            }
-            _settings.Set("Theme.Active", customId);
-            RefreshCatalog();
+            foreach (var fallback in sourceTheme.Fallbacks) fallbacks[fallback.Key] = fallback.Value.ToArray();
         }
 
         public bool Unload(string themeId)
         {
-            if (string.Equals(themeId, "default", StringComparison.OrdinalIgnoreCase)) return false;
+            if (string.Equals(themeId, DefaultThemeId, StringComparison.OrdinalIgnoreCase)) return false;
             var catalog = Catalog;
             if (!catalog.Themes.ContainsKey(themeId)) return false;
             if (string.Equals(catalog.ActiveThemeId, themeId, StringComparison.OrdinalIgnoreCase))
             {
-                _settings.Set("Theme.Active", "default");
+                _settings.Set(ActiveThemeSetting, DefaultThemeId);
                 RefreshCatalog();
             }
 
@@ -164,36 +186,55 @@ namespace WeatherWallpaper.Infrastructure.Themes
 
         public void EnsureDefaultTheme()
         {
-            var directory = GetThemeDirectory("default");
+            var directory = GetThemeDirectory(DefaultThemeId);
+            EnsureDefaultImages(directory);
+            if (HasValidDefaultManifest(directory)) return;
+
+            WriteDefaultManifest(directory);
+        }
+
+        private static void EnsureDefaultImages(string directory)
+        {
             var imageDirectory = Path.Combine(directory, "images");
             Directory.CreateDirectory(imageDirectory);
             foreach (var file in new[] { "day.png", "night.png" })
             {
                 var path = Path.Combine(imageDirectory, file);
-                var valid = false;
-                if (File.Exists(path))
-                {
-                    try { ThemeImageValidator.Validate(path); valid = true; }
-                    catch (InvalidDataException) { }
-                }
-                if (!valid) File.WriteAllBytes(path, PlaceholderPng);
+                if (!IsValidImage(path)) File.WriteAllBytes(path, PlaceholderPng);
             }
+        }
 
-            var configPath = Path.Combine(directory, "config.yml");
-            if (File.Exists(configPath))
+        private static bool IsValidImage(string path)
+        {
+            if (!File.Exists(path)) return false;
+            try
             {
-                try
-                {
-                    var existing = _parser.Parse(File.ReadAllText(configPath));
-                    _parser.ValidateAssets(existing, directory);
-                    if (string.Equals(existing.Id, "default", StringComparison.OrdinalIgnoreCase)) return;
-                }
-                catch (Exception exception) when (exception is InvalidDataException || exception is IOException || exception is YamlDotNet.Core.YamlException)
-                {
-                    // Rebuild a damaged built-in default manifest from the guaranteed placeholders.
-                }
+                ThemeImageValidator.Validate(path);
+                return true;
             }
+            catch (InvalidDataException) { return false; }
+        }
 
+        private bool HasValidDefaultManifest(string directory)
+        {
+            var configPath = Path.Combine(directory, ConfigFileName);
+            if (!File.Exists(configPath)) return false;
+            try
+            {
+                var existing = _parser.Parse(File.ReadAllText(configPath));
+                ThemeConfigParser.ValidateAssets(existing, directory);
+                return string.Equals(existing.Id, DefaultThemeId, StringComparison.OrdinalIgnoreCase);
+            }
+            catch (Exception exception) when (exception is InvalidDataException || exception is IOException || exception is YamlDotNet.Core.YamlException)
+            {
+                // Rebuild a damaged built-in default manifest from the guaranteed placeholders.
+                return false;
+            }
+        }
+
+        private void WriteDefaultManifest(string directory)
+        {
+            var configPath = Path.Combine(directory, ConfigFileName);
             var slots = new Dictionary<ThemeSlotKey, string>
             {
                 [ThemeSlotKey.ForDayNight(DayPeriod.Day)] = "images/day.png",
@@ -206,7 +247,7 @@ namespace WeatherWallpaper.Infrastructure.Themes
                 foreach (DayPeriod period in Enum.GetValues(typeof(DayPeriod)))
                     fallbacks[ThemeSlotKey.ForWeather(condition, period)] = new[] { ThemeSlotKey.ForDayNight(period) };
             }
-            File.WriteAllText(configPath, _parser.Serialize(new ThemeManifest("default", "Default", slots, fallbacks)));
+            File.WriteAllText(configPath, _parser.Serialize(new ThemeManifest(DefaultThemeId, "Default", slots, fallbacks)));
         }
 
         internal string GetThemeDirectory(string themeId)

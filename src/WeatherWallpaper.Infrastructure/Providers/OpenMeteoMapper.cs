@@ -17,15 +17,22 @@ namespace WeatherWallpaper.Infrastructure.Providers
 
         public static WeatherCondition MapCondition(int code)
         {
-            if (code == 0 || code == 1) return WeatherCondition.Clear;
-            if (code == 2) return WeatherCondition.PartlyCloudy;
-            if (code == 3) return WeatherCondition.Cloudy;
-            if (code == 45 || code == 48) return WeatherCondition.Fog;
-            if (code >= 51 && code <= 57) return WeatherCondition.Drizzle;
-            if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return WeatherCondition.Rain;
-            if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) return WeatherCondition.Snow;
-            if (code >= 95 && code <= 99) return WeatherCondition.Thunderstorm;
-            return WeatherCondition.Unknown;
+            switch (code)
+            {
+                case 0:
+                case 1: return WeatherCondition.Clear;
+                case 2: return WeatherCondition.PartlyCloudy;
+                case 3: return WeatherCondition.Cloudy;
+                case 45:
+                case 48: return WeatherCondition.Fog;
+                case >= 51 and <= 57: return WeatherCondition.Drizzle;
+                case >= 61 and <= 67:
+                case >= 80 and <= 82: return WeatherCondition.Rain;
+                case >= 71 and <= 77:
+                case >= 85 and <= 86: return WeatherCondition.Snow;
+                case >= 95 and <= 99: return WeatherCondition.Thunderstorm;
+                default: return WeatherCondition.Unknown;
+            }
         }
 
         private static string Description(int code)
@@ -70,10 +77,10 @@ namespace WeatherWallpaper.Infrastructure.Providers
 
         private static DateTimeOffset ParseProviderTime(string? value, int offsetSeconds, DateTimeOffset fallback)
         {
-            if (string.IsNullOrWhiteSpace(value)) return fallback;
+            if (value == null || string.IsNullOrWhiteSpace(value)) return fallback;
             if (DateTimeOffset.TryParse(value, System.Globalization.CultureInfo.InvariantCulture,
                     System.Globalization.DateTimeStyles.None, out var withOffset) &&
-                (value!.EndsWith("Z", StringComparison.OrdinalIgnoreCase) || HasExplicitOffset(value)))
+                (value.EndsWith("Z", StringComparison.OrdinalIgnoreCase) || HasExplicitOffset(value)))
                 return withOffset;
 
             if (DateTime.TryParse(value, System.Globalization.CultureInfo.InvariantCulture,

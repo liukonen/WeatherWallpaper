@@ -13,7 +13,6 @@ namespace WeatherWallpaper.Infrastructure.Services
     public sealed class YamlAppSettingsStore : IAppSettings
     {
         private readonly string _path;
-        private readonly DpapiProtector _protector;
         private readonly bool _importLegacy;
         private readonly string _legacySettingsPath;
         private readonly object _sync = new object();
@@ -24,7 +23,7 @@ namespace WeatherWallpaper.Infrastructure.Services
         {
             _path = path ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "WeatherWallpaper", "settings.yaml");
-            _protector = protector ?? new DpapiProtector();
+            _ = protector;
             _importLegacy = importLegacy;
             _legacySettingsPath = legacySettingsPath ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                 "WeatherDesktop", "settings.yaml");
@@ -36,7 +35,8 @@ namespace WeatherWallpaper.Infrastructure.Services
             lock (_sync)
             {
                 EnsureLoaded();
-                if (!_values!.TryGetValue(key, out var value)) return null;
+                var values = _values ?? throw new InvalidOperationException("Settings were not loaded.");
+                if (!values.TryGetValue(key, out var value)) return null;
                 return IsSecret(key) ? TryUnprotect(value, key) : value;
             }
         }
@@ -48,7 +48,8 @@ namespace WeatherWallpaper.Infrastructure.Services
             lock (_sync)
             {
                 EnsureLoaded();
-                _values![key] = IsSecret(key) ? _protector.Protect(value, key) : value;
+                var values = _values ?? throw new InvalidOperationException("Settings were not loaded.");
+                values[key] = IsSecret(key) ? DpapiProtector.Protect(value, key) : value;
                 Persist();
             }
         }
@@ -75,10 +76,12 @@ namespace WeatherWallpaper.Infrastructure.Services
             Set("Location.Longitude", location.Longitude.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
         }
 
-        public WallpaperMode GetWallpaperMode() =>
-            Enum.TryParse(Get("Wallpaper.Mode"), true, out WallpaperMode mode) ? mode : WallpaperMode.WeatherAndDayNight;
+        private const string WallpaperModeKey = "Wallpaper.Mode";
 
-        public void SetWallpaperMode(WallpaperMode mode) => Set("Wallpaper.Mode", mode.ToString());
+        public WallpaperMode GetWallpaperMode() =>
+            Enum.TryParse(Get(WallpaperModeKey), true, out WallpaperMode mode) ? mode : WallpaperMode.WeatherAndDayNight;
+
+        public void SetWallpaperMode(WallpaperMode mode) => Set(WallpaperModeKey, mode.ToString());
 
         private void EnsureLoaded()
         {
@@ -98,7 +101,7 @@ namespace WeatherWallpaper.Infrastructure.Services
             }
 
             _values = _importLegacy ? ImportLegacySettings() : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            if (!_values.ContainsKey("Wallpaper.Mode")) _values["Wallpaper.Mode"] = WallpaperMode.DayNightOnly.ToString();
+            if (!_values.ContainsKey(WallpaperModeKey)) _values[WallpaperModeKey] = WallpaperMode.DayNightOnly.ToString();
             if (_values.Count > 0) Persist();
         }
 
@@ -126,7 +129,7 @@ namespace WeatherWallpaper.Infrastructure.Services
 
         private string TryUnprotect(string value, string key)
         {
-            try { return _protector.Unprotect(value, key); }
+            try { return DpapiProtector.Unprotect(value, key); }
             catch (CryptographicException) { return string.Empty; }
             catch (FormatException) { return string.Empty; }
         }

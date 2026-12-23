@@ -20,13 +20,26 @@ namespace WeatherWallpaper.Infrastructure.Themes
         public ThemeManifest Parse(string yaml)
         {
             if (string.IsNullOrWhiteSpace(yaml)) throw new InvalidDataException("config.yml is empty.");
-            ThemeConfigDto dto;
-            try { dto = _deserializer.Deserialize<ThemeConfigDto>(yaml); }
-            catch (YamlDotNet.Core.YamlException exception) { throw new InvalidDataException("config.yml is not valid YAML.", exception); }
+            var dto = Deserialize(yaml);
             if (dto == null || dto.SchemaVersion != 1) throw new InvalidDataException("Unsupported theme config schemaVersion.");
-            if (!IsValidId(dto.Id)) throw new InvalidDataException("Theme id must contain only lowercase letters, digits, hyphens, and underscores.");
-            if (string.IsNullOrWhiteSpace(dto.Name)) throw new InvalidDataException("Theme name is required.");
+            var id = dto.Id;
+            if (id == null || !IsValidId(id)) throw new InvalidDataException("Theme id must contain only lowercase letters, digits, hyphens, and underscores.");
+            var name = dto.Name;
+            if (name == null || string.IsNullOrWhiteSpace(name)) throw new InvalidDataException("Theme name is required.");
 
+            var slots = ParseSlots(dto);
+            if (slots.Count == 0) throw new InvalidDataException("Theme config must declare at least one image slot.");
+            return new ThemeManifest(id, name, slots, BuildFallbacks(dto));
+        }
+
+        private ThemeConfigDto? Deserialize(string yaml)
+        {
+            try { return _deserializer.Deserialize<ThemeConfigDto>(yaml); }
+            catch (YamlDotNet.Core.YamlException exception) { throw new InvalidDataException("config.yml is not valid YAML.", exception); }
+        }
+
+        private static Dictionary<ThemeSlotKey, string> ParseSlots(ThemeConfigDto dto)
+        {
             var slots = new Dictionary<ThemeSlotKey, string>();
             AddSlot(slots, ThemeSlotKey.ForDayNight(DayPeriod.Day), dto.Slots?.DayNight?.Day);
             AddSlot(slots, ThemeSlotKey.ForDayNight(DayPeriod.Night), dto.Slots?.DayNight?.Night);
@@ -42,9 +55,13 @@ namespace WeatherWallpaper.Infrastructure.Themes
                 }
             }
 
-            if (slots.Count == 0) throw new InvalidDataException("Theme config must declare at least one image slot.");
+            return slots;
+        }
+
+        private static Dictionary<ThemeSlotKey, ThemeSlotKey[]> BuildFallbacks(ThemeConfigDto dto)
+        {
             var fallbacks = new Dictionary<ThemeSlotKey, ThemeSlotKey[]>();
-            if (dto.Fallbacks?.WeatherToDayNight != false)
+            if (dto.Fallbacks?.WeatherToDayNight ?? true)
             {
                 foreach (WeatherCondition condition in Enum.GetValues(typeof(WeatherCondition)))
                 {
@@ -57,7 +74,7 @@ namespace WeatherWallpaper.Infrastructure.Themes
                 }
             }
 
-            return new ThemeManifest(dto.Id!, dto.Name!, slots, fallbacks);
+            return fallbacks;
         }
 
         public string Serialize(ThemeManifest manifest)
@@ -65,36 +82,41 @@ namespace WeatherWallpaper.Infrastructure.Themes
             if (manifest == null) throw new ArgumentNullException(nameof(manifest));
             var dto = new ThemeConfigDto { Id = manifest.Id, Name = manifest.DisplayName };
             foreach (var slot in manifest.Slots)
-            {
-                if (slot.Key.Kind == ThemeSlotKind.DayNight)
-                {
-                    if (slot.Key.Period == DayPeriod.Day) dto.Slots.DayNight.Day = slot.Value;
-                    else dto.Slots.DayNight.Night = slot.Value;
-                }
-                else
-                {
-                    var condition = slot.Key.Condition.ToString().ToLowerInvariant();
-                    if (!dto.Slots.Weather.TryGetValue(condition, out var imageSlots))
-                    {
-                        imageSlots = new DayNightImageDto();
-                        dto.Slots.Weather.Add(condition, imageSlots);
-                    }
-                    if (slot.Key.Period == DayPeriod.Day) imageSlots.Day = slot.Value;
-                    else imageSlots.Night = slot.Value;
-                }
-            }
+                AddSerializedSlot(dto, slot.Key, slot.Value);
             dto.Fallbacks.WeatherToDayNight = manifest.Fallbacks.Count > 0;
             return _serializer.Serialize(dto);
         }
 
-        public void ValidateAssets(ThemeManifest manifest, string themeDirectory)
+        private static void AddSerializedSlot(ThemeConfigDto dto, ThemeSlotKey key, string value)
+        {
+            if (key.Kind == ThemeSlotKind.DayNight)
+            {
+                if (key.Period == DayPeriod.Day) dto.Slots.DayNight.Day = value;
+                else dto.Slots.DayNight.Night = value;
+                return;
+            }
+
+            var condition = key.Condition.ToString().ToLowerInvariant();
+            if (!dto.Slots.Weather.TryGetValue(condition, out var imageSlots))
+            {
+                imageSlots = new DayNightImageDto();
+                dto.Slots.Weather.Add(condition, imageSlots);
+            }
+            if (key.Period == DayPeriod.Day) imageSlots.Day = value;
+            else imageSlots.Night = value;
+        }
+
+        public static void ValidateAssets(ThemeManifest manifest, string themeDirectory)
         {
             foreach (var asset in manifest.Slots.Values)
-            {
-                var fullPath = ResolveAssetPath(themeDirectory, asset);
-                if (!File.Exists(fullPath)) throw new InvalidDataException("Theme asset is missing: " + asset);
-                ThemeImageValidator.Validate(fullPath);
-            }
+                ValidateAsset(themeDirectory, asset);
+        }
+
+        private static void ValidateAsset(string themeDirectory, string asset)
+        {
+            var fullPath = ResolveAssetPath(themeDirectory, asset);
+            if (!File.Exists(fullPath)) throw new InvalidDataException("Theme asset is missing: " + asset);
+            ThemeImageValidator.Validate(fullPath);
         }
 
         public static string ResolveAssetPath(string themeDirectory, string relativePath)
@@ -122,14 +144,14 @@ namespace WeatherWallpaper.Infrastructure.Themes
 
         private static void AddSlot(IDictionary<ThemeSlotKey, string> slots, ThemeSlotKey key, string? path)
         {
-            if (string.IsNullOrWhiteSpace(path)) return;
-            slots[key] = NormalizeAssetPath(path!);
+            if (path == null || string.IsNullOrWhiteSpace(path)) return;
+            slots[key] = NormalizeAssetPath(path);
         }
 
         private static bool IsValidId(string? id)
         {
-            if (string.IsNullOrEmpty(id)) return false;
-            var validId = id!;
+            if (id == null || id.Length == 0) return false;
+            var validId = id;
             if (validId.Length > 64 || validId[0] < 'a' || validId[0] > 'z') return false;
             return validId.All(character => (character >= 'a' && character <= 'z') ||
                                        (character >= '0' && character <= '9') || character == '-' || character == '_');

@@ -34,7 +34,7 @@ namespace WeatherWallpaper.Infrastructure.Providers
             using (var stream = new MemoryStream(Encoding.UTF8.GetBytes(json)))
             {
                 var serializer = new DataContractJsonSerializer(typeof(OpenWeatherWireDto));
-                return OpenWeatherMapper.Map((OpenWeatherWireDto)serializer.ReadObject(stream)!, now);
+                return OpenWeatherMapper.Map((OpenWeatherWireDto)serializer.ReadObject(stream), now);
             }
         }
 

@@ -32,8 +32,9 @@ namespace WeatherWallpaper.Infrastructure.Providers
             using (var stream = new MemoryStream(Encoding.UTF8.GetBytes(json)))
             {
                 var serializer = new DataContractJsonSerializer(typeof(OpenMeteoWireDto));
-                var response = (OpenMeteoWireDto?)serializer.ReadObject(stream);
-                return OpenMeteoMapper.Map(response!, now);
+                var response = (OpenMeteoWireDto?)serializer.ReadObject(stream)
+                    ?? throw new FormatException("Open-Meteo did not return a valid current-conditions payload.");
+                return OpenMeteoMapper.Map(response, now);
             }
         }
 
@@ -46,8 +47,9 @@ namespace WeatherWallpaper.Infrastructure.Providers
             using (var stream = new MemoryStream(Encoding.UTF8.GetBytes(json)))
             {
                 var serializer = new DataContractJsonSerializer(typeof(OpenMeteoWireDto));
-                var response = (OpenMeteoWireDto?)serializer.ReadObject(stream);
-                return OpenMeteoMapper.MapForecast(response!, now);
+                var response = (OpenMeteoWireDto?)serializer.ReadObject(stream)
+                    ?? throw new FormatException("Open-Meteo did not return a valid forecast payload.");
+                return OpenMeteoMapper.MapForecast(response, now);
             }
         }
     }

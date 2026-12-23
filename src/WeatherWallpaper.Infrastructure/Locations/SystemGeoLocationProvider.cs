@@ -10,7 +10,7 @@ namespace WeatherWallpaper.Infrastructure.Locations
     {
         public string Id => "system";
 
-        public GeoPoint? TryGetLocation()
+        public static GeoPoint? TryGetLocation()
         {
             try
             {
@@ -45,6 +45,8 @@ namespace WeatherWallpaper.Infrastructure.Locations
                 return null;
             }
         }
+
+        GeoPoint? ILocationProvider.TryGetLocation() => TryGetLocation();
 
         private static bool IsValid(GeoCoordinate? coordinate) => coordinate != null && !coordinate.IsUnknown &&
             !double.IsNaN(coordinate.Latitude) && !double.IsInfinity(coordinate.Latitude) &&

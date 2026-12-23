@@ -83,13 +83,13 @@ namespace WeatherWallpaper.Infrastructure.Wallpaper
                 foreach (var file in obsolete)
                 {
                     try { file.Delete(); }
-                    catch (IOException) { }
-                    catch (UnauthorizedAccessException) { }
+                    catch (IOException) { continue; }
+                    catch (UnauthorizedAccessException) { continue; }
                 }
             }
-            catch (IOException) { }
-            catch (UnauthorizedAccessException) { }
-            catch (System.Security.SecurityException) { }
+            catch (IOException) { return; }
+            catch (UnauthorizedAccessException) { return; }
+            catch (System.Security.SecurityException) { return; }
         }
 
         [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)]

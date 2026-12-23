@@ -6,13 +6,13 @@ namespace WeatherWallpaper.Infrastructure.Services
 {
     public sealed class DpapiProtector
     {
-        public string Protect(string value, string purpose)
+        public static string Protect(string value, string purpose)
         {
             var bytes = Encoding.UTF8.GetBytes(value ?? string.Empty);
             return "dpapi-v2:" + Convert.ToBase64String(ProtectedData.Protect(bytes, Entropy(purpose), DataProtectionScope.CurrentUser));
         }
 
-        public string Unprotect(string cipherText, string purpose)
+        public static string Unprotect(string cipherText, string purpose)
         {
             var isV2 = cipherText.StartsWith("dpapi-v2:", StringComparison.Ordinal);
             var encoded = isV2 ? cipherText.Substring(9) : cipherText;

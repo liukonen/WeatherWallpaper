@@ -134,7 +134,6 @@ private Image? LoadIconImage(string iconFileName)
                     path = Path.Combine(iconsDir, "Dark-Frigid.ico");
                     if (!File.Exists(path))
                         return null;
-                    iconFileName = "Dark-Frigid.ico";
                 }
                 // Icon is the proper loader for .ico files; ToBitmap detaches the
                 // image from the file so the icon handle can be released safely.
@@ -194,7 +193,7 @@ private Image? LoadIconImage(string iconFileName)
             var panel = new Panel { Dock = DockStyle.Fill, Height = 62 };
             var weather = current?.Weather;
             var summary = weather?.Summary ?? "N/A";
-            var temp = weather?.TemperatureCelsius.HasValue == true ? FormatTemp(weather.TemperatureCelsius.Value) : "—";
+            var temp = weather?.TemperatureCelsius is double temperature ? FormatTemp(temperature) : "—";
             var iconImage = weather != null ? LoadIconImage(IconFileFor(weather.Condition)) : null;
 
             if (iconImage != null)

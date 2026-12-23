@@ -1,0 +1,53 @@
+name: Windows CI
+
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build solution
+        run: dotnet build Default.sln --configuration Release
+
+      - name: Run tests with coverage
+        run: dotnet test tests\WeatherWallpaper.Tests\WeatherWallpaper.Tests.csproj --configuration Release --settings tests\WeatherWallpaper.Tests\coverlet.runsettings --collect:"XPlat Code Coverage"
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ github.run_id }}
+          path: tests/WeatherWallpaper.Tests/TestResults/**/coverage.cobertura.xml
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Validate MSIX manifest and package layout
+        shell: pwsh
+        run: |
+          dotnet publish src\WeatherWallpaper.Desktop --configuration Release -o artifacts\msix-ci-publish
+          if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed with exit code $LASTEXITCODE." }
+          New-Item -ItemType Directory -Force -Path artifacts\msix-ci-publish\DefaultTheme | Out-Null
+          Copy-Item images\default-theme\day.png artifacts\msix-ci-publish\DefaultTheme\day.png -Force
+          Copy-Item images\default-theme\night.png artifacts\msix-ci-publish\DefaultTheme\night.png -Force
+          & installer\MSIX\Build-Msix.ps1 `
+            -SourceDirectory artifacts\msix-ci-publish `
+            -OutputPath artifacts\WeatherWallpaper-CI.msix `
+            -Version 2.0.0.0 `
+            -IdentityName WeatherWallpaper.CI `
+            -Publisher 'CN=WeatherWallpaper CI' `
+            -PublisherDisplayName 'WeatherWallpaper CI'

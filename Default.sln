@@ -1,13 +1,17 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.9.34616.47
+# Visual Studio Version 18
+VisualStudioVersion = 18.13.12514.329
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WeatherDesktop", "WeatherDesktop\WeatherDesktop.csproj", "{756B2286-9911-48FB-90DA-7CD244DBE726}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WeatherWallpaper.Contracts", "src\WeatherWallpaper.Contracts\WeatherWallpaper.Contracts.csproj", "{CB02484C-DCC4-4CB4-A5A0-8C0C0F5C9601}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WeatherDesktop.Shared", "WeatherDesktop.Shared\WeatherDesktop.Shared.csproj", "{AD39A03F-E078-4172-A97D-3EFD54E1ED81}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WeatherWallpaper.Core", "src\WeatherWallpaper.Core\WeatherWallpaper.Core.csproj", "{B72B7D8E-A43B-4EA3-9F40-813B923EF95A}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Plugins", "Plugins", "{A8264029-AD32-424C-A167-0A659587A95D}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WeatherWallpaper.Infrastructure", "src\WeatherWallpaper.Infrastructure\WeatherWallpaper.Infrastructure.csproj", "{6D7EBC8D-76B9-49D1-84B3-6345C611A48D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WeatherWallpaper.Desktop", "src\WeatherWallpaper.Desktop\WeatherWallpaper.Desktop.csproj", "{209AE3CF-4B8A-45CE-8EA3-7E58B1B00E64}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WeatherWallpaper.Tests", "tests\WeatherWallpaper.Tests\WeatherWallpaper.Tests.csproj", "{C2170141-585D-40AE-A35D-5193B76F1279}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,14 +19,26 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{756B2286-9911-48FB-90DA-7CD244DBE726}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{756B2286-9911-48FB-90DA-7CD244DBE726}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{756B2286-9911-48FB-90DA-7CD244DBE726}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{756B2286-9911-48FB-90DA-7CD244DBE726}.Release|Any CPU.Build.0 = Release|Any CPU
-		{AD39A03F-E078-4172-A97D-3EFD54E1ED81}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{AD39A03F-E078-4172-A97D-3EFD54E1ED81}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{AD39A03F-E078-4172-A97D-3EFD54E1ED81}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{AD39A03F-E078-4172-A97D-3EFD54E1ED81}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CB02484C-DCC4-4CB4-A5A0-8C0C0F5C9601}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CB02484C-DCC4-4CB4-A5A0-8C0C0F5C9601}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CB02484C-DCC4-4CB4-A5A0-8C0C0F5C9601}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CB02484C-DCC4-4CB4-A5A0-8C0C0F5C9601}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B72B7D8E-A43B-4EA3-9F40-813B923EF95A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B72B7D8E-A43B-4EA3-9F40-813B923EF95A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B72B7D8E-A43B-4EA3-9F40-813B923EF95A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B72B7D8E-A43B-4EA3-9F40-813B923EF95A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6D7EBC8D-76B9-49D1-84B3-6345C611A48D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6D7EBC8D-76B9-49D1-84B3-6345C611A48D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6D7EBC8D-76B9-49D1-84B3-6345C611A48D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6D7EBC8D-76B9-49D1-84B3-6345C611A48D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{209AE3CF-4B8A-45CE-8EA3-7E58B1B00E64}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{209AE3CF-4B8A-45CE-8EA3-7E58B1B00E64}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{209AE3CF-4B8A-45CE-8EA3-7E58B1B00E64}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{209AE3CF-4B8A-45CE-8EA3-7E58B1B00E64}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C2170141-585D-40AE-A35D-5193B76F1279}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C2170141-585D-40AE-A35D-5193B76F1279}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C2170141-585D-40AE-A35D-5193B76F1279}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C2170141-585D-40AE-A35D-5193B76F1279}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

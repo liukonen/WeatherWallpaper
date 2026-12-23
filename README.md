@@ -1,35 +1,36 @@
 # WeatherWallpaper
 
-Tags: `C#` `WinForms` `MEF Plugin Architecture` `Windows Registry` `REST APIs`
+Tags: `C#` `.NET Framework 4.8` `WinForms` `Built-in Provider Registry` `REST APIs`
 
-## Dynamic Wallpaper Daemon with Weather Awareness and Plugin Architecture
+## Dynamic Wallpaper Daemon with Weather Awareness
 
 ### Context/Story
 
-WeatherWallpaper was created to transform static desktop wallpapers into dynamic, weather-responsive visuals. This project addresses the limitation of traditional desktop backgrounds by making them reactive to live weather data and the time of day. Originally relying on a single weather source (Yahoo), the system evolved to support multiple weather providers (NOAA, Microsoft Weather, OpenWeather) to ensure robustness and eliminate single-point failures. The plugin model allows developers to contribute new weather sources or sunrise/sunset implementations without forking the project.
+WeatherWallpaper is a .NET Framework 4.8 tray application with separated contracts, core orchestration, infrastructure, and WinForms composition. Built-in providers are wired explicitly in the Desktop composition root; runtime plugin discovery is not enabled.
 
 ### Architecture & Decisions
 
-- **MEF (Managed Extensibility Framework):** Enables lazy composition of weather and sunrise/sunset providers. Plugins load only when needed, ensuring zero coupling between the core and implementations.
-- **Multi-source weather resilience:** Integrates with three independent REST API providers (NOAA/Gov3, Microsoft Weather, OpenWeather) and gracefully falls back if a source is unreachable.
-- **Time-based scheduling:** Uses a 3-second polling loop with per-hour and per-day exclusion masks (BitArray optimization). Users can block updates during business hours or specific weekdays.
+- **Compile-time composition:** Open-Meteo is the default global provider, with NOAA/Weather.gov for U.S. locations and optional OpenWeather support. No runtime assembly discovery or plugin loading is used.
+- **Day/Night-only mode:** Uses the local solar calculator and theme day/night slots without calling a weather provider.
+- **Time-based scheduling:** Uses a timer and configurable update exclusions. Day/Night-only mode never invokes weather APIs.
 - **System tray integration:** Runs as a quiet notification icon, with zero visual footprint until user interaction.
 - **Windows Registry + P/Invoke:** Utilizes direct registry writes and low-level DLL calls (SystemParametersInfo) for atomic wallpaper changes, avoiding the need for external tools.
-- **Custom theme compression:** Wallpaper sets are packaged as ZipArchiveEntry archives for portability and ease of distribution.
+- **Safe theme archives:** New themes use `config.yml`; imports enforce path, file type, entry-count, and expanded-size limits and never load code from archives.
 
 ### Key Features
 
 - **Day/Night Wallpaper Switching:** Separate imagery for daylight and night hours based on computed sunrise/sunset times.
+- **Day/Night Only:** Weather-independent mode for solar wallpaper schedules.
 - **Weather-Aware Imagery:** Maps current weather conditions (clear, cloudy, rain, snow, etc.) to corresponding wallpaper sets.
-- **Plugin Extensibility:** Developers can implement `ISharedWeatherInterface`, `ISharedSunRiseSetInterface`, or `ILatLongInterface` to add custom providers.
+- **Built-in provider extensibility:** Developers can implement a provider contract and wire it in `src/WeatherWallpaper.Desktop/CompositionRoot.cs`.
 - **Granular Scheduling Control:** Users can exclude specific hours or weekdays from wallpaper updates via BitArray masks.
 - **Configurable Providers:** Users select active weather sources, and the fallback chain executes on failure.
 - **Custom Theme Support:** Load wallpaper themes from compressed archives; zip-based distribution allows easy theme sharing and installation.
 
 ### Quick Start
 
-1. **Build:** Open `WeatherDesktop.sln` in Visual Studio (requires .NET Framework 4.8+).
-2. **Run:** Execute `WeatherDesktop.exe`, which launches as a system tray application.
+1. **Build:** Run `dotnet build Default.sln` (requires .NET Framework 4.8 reference assemblies).
+2. **Run:** Execute `WeatherWallpaper.Desktop.exe`, which launches as a system tray application.
 3. **Configure:** Right-click the tray icon → Settings. Select the active weather provider and configure exclusion hours.
 4. **Verify:** Observe wallpaper changes on the hour (or as configured in the settings).
 
@@ -42,8 +43,8 @@ WeatherWallpaper is a dynamic wallpaper daemon that transforms your desktop into
 WeatherWallpaper is built using the following technologies:
 
 - **Frontend:** C#, WinForms
-- **Plugin Architecture:** MEF (Managed Extensibility Framework)
-- **Data Integration:** REST APIs (NOAA, Microsoft Weather, OpenWeather)
+- **Provider Architecture:** Explicit built-in registry
+- **Data Integration:** REST APIs (Open-Meteo, Weather.gov, OpenWeather, sunrise/sunset)
 - **System Integration:** Windows Registry, P/Invoke for low-level system calls
 - **File Management:** ZipArchiveEntry for custom theme compression and distribution
 
@@ -76,3 +77,7 @@ WeatherWallpaper is licensed under the Microsoft Public License (Ms-PL) license.
 - Main icon provided by Martz90, [IconArchive](http://www.iconarchive.com/artist/martz90.html)
 - Stock sunrise/set service is from [sunrise-sunset.org](https://sunrise-sunset.org)
 - Stock weather data is from [weather.gov](https://www.weather.gov/)
+
+## Windows releases
+
+Push a version tag such as `v2.1.0` to create a GitHub Release with a downloadable Windows MSI installer and its SHA-256 checksum. See [Windows release instructions](docs/releasing.md) for installation and verification details. The MSI is unsigned, so Windows may show a SmartScreen warning.

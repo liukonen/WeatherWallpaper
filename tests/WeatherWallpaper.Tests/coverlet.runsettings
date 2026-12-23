@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat Code Coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+          <Exclude>[WeatherWallpaper.Desktop]*,[WeatherWallpaper.Infrastructure]WeatherWallpaper.Infrastructure.Wallpaper.Win32WallpaperChanger*,[WeatherWallpaper.Infrastructure]WeatherWallpaper.Infrastructure.Locations.SystemGeoLocationProvider*</Exclude>
+          <ExcludeByFile>**/*.Designer.cs,**/Program.cs,**/MainApp.cs</ExcludeByFile>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

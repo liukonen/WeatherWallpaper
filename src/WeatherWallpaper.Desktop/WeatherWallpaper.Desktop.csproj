@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <AssemblyName>WeatherWallpaper.Desktop</AssemblyName>
+    <RootNamespace>WeatherWallpaper.Desktop</RootNamespace>
+    <Version>2.0.0</Version>
+    <AssemblyVersion>2.0.0.0</AssemblyVersion>
+    <FileVersion>2.0.0.0</FileVersion>
+    <InformationalVersion>2.0.0</InformationalVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\WeatherWallpaper.Contracts\WeatherWallpaper.Contracts.csproj" />
+    <ProjectReference Include="..\WeatherWallpaper.Core\WeatherWallpaper.Core.csproj" />
+    <ProjectReference Include="..\WeatherWallpaper.Infrastructure\WeatherWallpaper.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\WeatherWallpaper.Infrastructure\Resources\us-zip-code-latitude-and-longitude.csv" Link="Resources\us-zip-code-latitude-and-longitude.csv" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\images\original\Clear_day.ico" Link="Icons\Clear_day.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\images\original\Clear_night.ico" Link="Icons\Clear_night.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\images\original\cloudy.ico" Link="Icons\cloudy.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\images\original\fog.ico" Link="Icons\fog.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\images\original\PartlyCloudy_day.ico" Link="Icons\PartlyCloudy_day.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\images\original\PartlyCloudy_night.ico" Link="Icons\PartlyCloudy_night.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\images\original\raindrop.ico" Link="Icons\raindrop.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\images\original\snowflake.ico" Link="Icons\snowflake.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\images\original\Thunderstorm.ico" Link="Icons\Thunderstorm.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\images\original\hot.ico" Link="Icons\hot.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\images\original\Frigid.ico" Link="Icons\Frigid.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\images\original\wind.ico" Link="Icons\wind.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\images\original\windsock.ico" Link="Icons\windsock.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\images\Dark-Clear_day.ico" Link="Icons\Dark-Clear_day.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\images\Dark-Clear_night.ico" Link="Icons\Dark-Clear_night.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\images\Dark-cloudy.ico" Link="Icons\Dark-cloudy.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\images\Dark-fog.ico" Link="Icons\Dark-fog.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\images\Dark-Frigid.ico" Link="Icons\Dark-Frigid.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\images\Dark-Hot.ico" Link="Icons\Dark-Hot.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\images\Dark-PartlyCloudy_day.ico" Link="Icons\Dark-PartlyCloudy_day.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\images\Dark-PartlyCloudy_night.ico" Link="Icons\Dark-PartlyCloudy_night.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\images\Dark-raindrop.ico" Link="Icons\Dark-raindrop.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\images\Dark-snowflake.ico" Link="Icons\Dark-snowflake.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\images\Dark-Thunderstorm.ico" Link="Icons\Dark-Thunderstorm.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\images\Dark-wind.ico" Link="Icons\Dark-wind.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\images\Dark-windsock.ico" Link="Icons\Dark-windsock.ico" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

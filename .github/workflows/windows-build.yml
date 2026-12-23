@@ -49,4 +49,21 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create $env:GITHUB_REF_NAME "artifacts/WeatherWallpaper-Setup-$env:RELEASE_VERSION.msi" "artifacts/WeatherWallpaper-Setup-$env:RELEASE_VERSION.msi.sha256" --verify-tag --title "WeatherWallpaper $env:RELEASE_VERSION" --generate-notes
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $msi = "artifacts/WeatherWallpaper-Setup-$env:RELEASE_VERSION.msi"
+          $checksum = "${msi}.sha256"
+
+          gh release view $tag --json tagName *> $null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "Release '$tag' already exists; uploading installer assets."
+            gh release upload $tag $msi $checksum --clobber
+          }
+          else {
+            Write-Host "No release exists for '$tag'; creating it with the installer assets."
+            gh release create $tag $msi $checksum --verify-tag --title "WeatherWallpaper $env:RELEASE_VERSION" --generate-notes
+          }
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to publish installer assets for release '$tag' (gh exit code $LASTEXITCODE)."
+          }

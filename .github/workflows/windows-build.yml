@@ -67,3 +67,86 @@ jobs:
           if ($LASTEXITCODE -ne 0) {
             throw "Failed to publish installer assets for release '$tag' (gh exit code $LASTEXITCODE)."
           }
+
+  publish-chocolatey:
+    needs: build-and-release
+    # if: vars.CHOCO_AUTO_PUBLISH == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate tag and version
+        id: ver
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF_NAME -notmatch '^v?(\d+)\.(\d+)\.(\d+)$') {
+            throw "Tag '$env:GITHUB_REF_NAME' must be a version like v2.1.0 or 2.1.0."
+          }
+          $ver = "$($Matches[1]).$($Matches[2]).$($Matches[3])"
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+
+      - name: Download MSI and checksum from GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          New-Item -ItemType Directory -Force -Path choco-work | Out-Null
+          gh release download $env:TAG --dir choco-work --pattern "WeatherWallpaper-Setup-*.msi*"
+
+      - name: Stage Chocolatey package files
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          $msiPath = Get-ChildItem choco-work -Filter "WeatherWallpaper-Setup-$env:VERSION.msi" | Select-Object -First 1
+          if (-not $msiPath) { throw "MSI not found for version $env:VERSION" }
+
+          $shaPath = "$($msiPath.FullName).sha256"
+          if (Test-Path $shaPath) {
+            $sha256 = (Get-Content $shaPath -Raw).Trim().Split()[0].ToUpperInvariant()
+          }
+          else {
+            $sha256 = (Get-FileHash $msiPath.FullName -Algorithm SHA256).Hash.ToUpperInvariant()
+          }
+
+          $pkgDir = "choco-work\pkg"
+          Copy-Item -Recurse -Force "chocolatey\*" $pkgDir
+
+          $installScript = Join-Path $pkgDir "tools\chocolateyInstall.ps1"
+          $url = "https://github.com/liukonen/WeatherWallpaper/releases/download/$env:TAG/$($msiPath.Name)"
+          (Get-Content $installScript -Raw) `
+            -replace '__MSI_URL__', $url `
+            -replace '__MSI_SHA256__', $sha256 | Set-Content -NoNewline $installScript
+
+          $verification = Join-Path $pkgDir "tools\VERIFICATION.txt"
+          if (Test-Path $verification) {
+            (Get-Content $verification -Raw) `
+              -replace '__MSI_URL__', $url `
+              -replace '__MSI_SHA256__', $sha256 | Set-Content -NoNewline $verification
+          }
+
+          "sha256=$sha256" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Install Chocolatey CLI
+        shell: pwsh
+        run: |
+          if (-not (Get-Command choco -ErrorAction SilentlyContinue)) {
+            Set-ExecutionPolicy Bypass -Scope Process -Force
+            [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072
+            Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))
+          }
+          choco --version
+
+      - name: Pack and push to Chocolatey
+        shell: pwsh
+        env:
+          CHOCO_API_KEY: ${{ secrets.CHOCO_API_KEY }}
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          $nuspec = "choco-work\pkg\weatherwallpaper.nuspec"
+          choco pack $nuspec --version $env:VERSION --out choco-work\out
+          $nupkg = "choco-work\out\weatherwallpaper.$($env:VERSION).nupkg"
+          choco push $nupkg --source https://push.chocolatey.org/ --api-key $env:CHOCO_API_KEY

@@ -186,6 +186,13 @@ _pkginfo.txt
 
 # Others
 ClientBin/
+
+# SonarQube analysis files
+sonar-project.properties
+tofix.md
+.sonar/
+.scannerwork/
+.sonarqube/
 ~$*
 *~
 *.dbmdl

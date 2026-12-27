@@ -30,8 +30,8 @@
 </head>
 <body class="min-h-screen antialiased selection:bg-sky-400/25 selection:text-sky-100">
   <!-- Full-viewport animated weather backdrop -->
-  <div id="ambient-glow" aria-hidden="true"></div>
-  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div id="ambient-glow"></div>
+  <canvas id="bg-canvas"></canvas>
 
   <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-11 space-y-10">
     <!-- Header -->
@@ -135,13 +135,13 @@
   <!-- Titlebar -->
   <div class="flex items-center justify-between px-3 py-1.5 bg-[#5a5f66] text-white text-xs">
     <span class="truncate">WeatherWallpaper — Forecast</span>
-    <span class="text-sm leading-none opacity-90" aria-hidden="true">×</span>
+    <span class="text-sm leading-none opacity-90" >×</span>
   </div>
 
   <!-- Body -->
   <div class="px-4 py-3.5 space-y-3">
     <div class="flex items-center gap-3">
-      <span id="hud-icon-current" class="text-xl leading-none w-6 text-center" aria-hidden="true">☀</span>
+      <span id="hud-icon-current" class="text-xl leading-none w-6 text-center" >☀</span>
       <div class="min-w-0">
         <div class="text-[15px] font-bold leading-tight text-[#111]">Current</div>
         <div class="text-xs text-[#333] truncate">
@@ -153,7 +153,7 @@
     </div>
 
     <div class="flex items-center gap-3">
-      <span id="hud-icon-today" class="text-xl leading-none w-6 text-center" aria-hidden="true">☀</span>
+      <span id="hud-icon-today" class="text-xl leading-none w-6 text-center" >☀</span>
       <div class="min-w-0">
         <div class="text-[15px] font-bold leading-tight text-[#111]">Today</div>
         <div class="text-xs text-[#333] truncate">
@@ -164,7 +164,7 @@
 
     <!-- Optional 3rd row matching your screenshot -->
     <div class="flex items-center gap-3 opacity-65">
-      <span class="text-xl leading-none w-6 text-center" aria-hidden="true">☀</span>
+      <span class="text-xl leading-none w-6 text-center" >☀</span>
       <div class="min-w-0">
         <div class="text-[15px] font-bold leading-tight text-[#111]">Tomorrow</div>
         <div class="text-xs text-[#333] truncate">
@@ -198,7 +198,7 @@
 
   <!-- System tray: chevron + WeatherWallpaper icon + clock -->
   <div class="flex items-center gap-2.5">
-    <span class="text-[10px] text-white/75 leading-none" aria-hidden="true">⌃</span>
+    <span class="text-[10px] text-white/75 leading-none" >⌃</span>
     <span id="taskbar-dot" title="WeatherWallpaper" class="w-3.5 h-3.5 rounded-[3px] bg-gradient-to-br from-yellow-300 via-sky-400 to-sky-600 border border-white/35 shadow-sm"></span>
     <div class="text-right font-mono leading-tight">
       <div id="taskbar-time" class="text-[11px] sm:text-xs text-white">--:--</div>

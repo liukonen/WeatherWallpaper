@@ -1,4 +1,4 @@
-(() => {
+(async () => {
     try {
         const SCENES = {
             'clear-day': {
@@ -755,7 +755,7 @@
         });
         updateClock();
         setInterval(updateClock, 15000);
-        syncWeather(false);
+        await syncWeather(false);
     } catch (_) {
         // Guard against any unexpected runtime error
     }
@@ -763,4 +763,4 @@
 
 
 
-})();
+})().catch(() => { /* IIFE errors already handled inside */ });

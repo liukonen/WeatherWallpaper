@@ -1,83 +1,70 @@
 # WeatherWallpaper
 
-Tags: `C#` `.NET Framework 4.8` `WinForms` `Built-in Provider Registry` `REST APIs`
+**A lightweight Windows tray application that changes your desktop wallpaper to match the current weather or day/night cycle.**
 
-## Dynamic Wallpaper Daemon with Weather Awareness
+---
 
-### Context/Story
+## What it does
 
-WeatherWallpaper is a .NET Framework 4.8 tray application with separated contracts, core orchestration, infrastructure, and WinForms composition. Built-in providers are wired explicitly in the Desktop composition root; runtime plugin discovery is not enabled.
+- **Automatic wallpaper changes** – Every few minutes the app fetches the current weather (or just the time of day) and sets a static wallpaper that reflects the condition.
+- **Two modes** –  
+  * **Day/Night only** – No weather data needed; the wallpaper switches between day and night based on your location’s sunrise/sunset.  
+  * **Weather + Day/Night** – Uses a weather provider to pick a wallpaper for conditions such as clear, rain, snow, or thunderstorm, each with a day and night variant.
+- **Weather providers** – By default it uses **Open‑Meteo** (global coverage). If you’re in the U.S., it can also use the **NOAA/Weather.gov** service. You can optionally add an **OpenWeather** API key for worldwide coverage.
+- **Location sources** – The app can determine your location automatically via Windows geolocation, your IP address, or you can manually enter coordinates or a U.S. ZIP code.
+- **Temperature unit** – Toggle between °F and °C from the tray menu.
+- **Custom themes** – The default theme includes images for several weather conditions, but you can import or export themes as ZIP files. Each theme defines which image to show for each condition and for day/night.
+- **Tray integration** – Runs quietly in the system notification area. Right‑click the icon to refresh, open settings, change the provider, switch modes, edit location, or view the about box.
+- **Static wallpapers only** – The app never animates video loops; it simply sets a still image as your Windows desktop background.
 
-### Architecture & Decisions
+---
 
-- **Compile-time composition:** Open-Meteo is the default global provider, with NOAA/Weather.gov for U.S. locations and optional OpenWeather support. No runtime assembly discovery or plugin loading is used.
-- **Day/Night-only mode:** Uses the local solar calculator and theme day/night slots without calling a weather provider.
-- **Time-based scheduling:** Uses a timer and configurable update exclusions. Day/Night-only mode never invokes weather APIs.
-- **System tray integration:** Runs as a quiet notification icon, with zero visual footprint until user interaction.
-- **Windows Registry + P/Invoke:** Utilizes direct registry writes and low-level DLL calls (SystemParametersInfo) for atomic wallpaper changes, avoiding the need for external tools.
-- **Safe theme archives:** New themes use `config.yml`; imports enforce path, file type, entry-count, and expanded-size limits and never load code from archives.
+## Quick start
 
-### Key Features
+1. **Build** – Run `dotnet build Default.sln` (requires .NET Framework 4.8 reference assemblies).  
+2. **Run** – Execute `WeatherWallpaper.Desktop.exe`. The app appears as a tray icon.  
+3. **Configure** – Right‑click the tray icon → **Settings**.  
+   - Choose a weather provider.  
+   - Set or edit your location.  
+   - Toggle Fahrenheit/Celsius.  
+   - Switch between Day/Night only and Weather + Day/Night modes.  
+   - Import or export custom themes (ZIP format).  
+4. **Watch** – The wallpaper will update automatically to match the current weather or day/night cycle.
 
-- **Day/Night Wallpaper Switching:** Separate imagery for daylight and night hours based on computed sunrise/sunset times.
-- **Day/Night Only:** Weather-independent mode for solar wallpaper schedules.
-- **Weather-Aware Imagery:** Maps current weather conditions (clear, cloudy, rain, snow, etc.) to corresponding wallpaper sets.
-- **Built-in provider extensibility:** Developers can implement a provider contract and wire it in `src/WeatherWallpaper.Desktop/CompositionRoot.cs`.
-- **Granular Scheduling Control:** Users can exclude specific hours or weekdays from wallpaper updates via BitArray masks.
-- **Configurable Providers:** Users select active weather sources, and the fallback chain executes on failure.
-- **Custom Theme Support:** Load wallpaper themes from compressed archives; zip-based distribution allows easy theme sharing and installation.
+---
 
-### Quick Start
+## Features at a glance
 
-1. **Build:** Run `dotnet build Default.sln` (requires .NET Framework 4.8 reference assemblies).
-2. **Run:** Execute `WeatherWallpaper.Desktop.exe`, which launches as a system tray application.
-3. **Configure:** Right-click the tray icon → Settings. Select the active weather provider and configure exclusion hours.
-4. **Verify:** Observe wallpaper changes on the hour (or as configured in the settings).
+- ✅ Automatic wallpaper updates every ~5 minutes  
+- ✅ Day/Night only mode (no weather data required)  
+- ✅ Weather‑aware wallpapers for clear, rain, snow, thunderstorm (day & night)  
+- ✅ Multiple weather providers (Open‑Meteo, NOAA/Weather.gov for U.S., optional OpenWeather)  
+- ✅ Location via GPS, IP, or manual coordinates/ZIP  
+- ✅ Temperature unit (°F / °C) toggle  
+- ✅ Import/export custom themes as ZIPs  
+- ✅ System‑tray resident, zero visual footprint until you interact  
+- ✅ Static wallpapers only – no animated video loops  
 
-### 🚀 Features Overview
+---
 
-WeatherWallpaper is a dynamic wallpaper daemon that transforms your desktop into a live reflection of the weather and time of day. It offers a wide range of features that make it an ideal choice for developers and users who want a personalized and responsive desktop experience. Whether you're a developer looking to contribute new weather sources or a user seeking a visually engaging wallpaper experience, this project provides a seamless and efficient solution.
+## Building & running
 
-### 🧱 Technology Stack
+```powershell
+dotnet build Default.sln   # .NET Framework 4.8
+.\WeatherWallpaper.Desktop.exe
+```
 
-WeatherWallpaper is built using the following technologies:
+---
 
-- **Frontend:** C#, WinForms
-- **Provider Architecture:** Explicit built-in registry
-- **Data Integration:** REST APIs (Open-Meteo, Weather.gov, OpenWeather, sunrise/sunset)
-- **System Integration:** Windows Registry, P/Invoke for low-level system calls
-- **File Management:** ZipArchiveEntry for custom theme compression and distribution
+## License
 
-### 🤝 Contributing Guidelines
+WeatherWallpaper is licensed under the Microsoft Public License (Ms‑PL). See the `LICENSE` file for details.
 
-We welcome contributions from the community! To get started, follow these steps:
+---
 
-1. **Fork** the repository on GitHub.
-2. **Create a new branch** for your changes:
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
-3. **Make your changes and commit them**:
-   ```bash
-   git commit -m "Your commit message"
-   ```
-4. **Push your changes to your fork**:
-   ```bash
-   git push origin feature/your-feature-name
-   ```
-5. **Create a pull request** on GitHub.
+## Credits
 
-### 📄 License
-
-WeatherWallpaper is licensed under the Microsoft Public License (Ms-PL) license. See the [LICENSE] file for more information.
-
-## Additional Credit
-
-- Weather icons provided by [weather-iconic](https://github.com/jackd248/weather-iconic/)
-- Main icon provided by Martz90, [IconArchive](http://www.iconarchive.com/artist/martz90.html)
-- Stock sunrise/set service is from [sunrise-sunset.org](https://sunrise-sunset.org)
-- Stock weather data is from [weather.gov](https://www.weather.gov/)
-
-## Windows releases
-
-Push a version tag such as `v2.1.0` to create a GitHub Release with a downloadable Windows MSI installer and its SHA-256 checksum. See [Windows release instructions](docs/releasing.md) for installation and verification details. The MSI is unsigned, so Windows may show a SmartScreen warning.
+- Weather icons from [weather-iconic](https://github.com/jackd248/weather-iconic/).
+- Main icon by Martz90 (IconArchive).
+- Sunrise/sunset data from [sunrise‑sunset.org](https://sunrise-sunset.org).
+- Weather data from [weather.gov](https://www.weather.gov/).

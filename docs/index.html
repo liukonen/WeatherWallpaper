@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather Wallpaper — Dynamic Desktop Weather for Windows</title>
+  <meta name="description" content="Weather Wallpaper mirrors live local weather and time-of-day conditions onto crisp, static Windows 11 desktop wallpapers." />
+
+  <!-- Fonts: IBM Plex Sans + JetBrains Mono with system fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+<link rel="stylesheet" href="index.css" />
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-400/25 selection:text-sky-100">
+  <!-- Full-viewport animated weather backdrop -->
+  <div id="ambient-glow"></div>
+  <canvas id="bg-canvas"></canvas>
+
+  <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-11 space-y-10">
+    <!-- Header -->
+    <header class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-sky-400/15 border border-sky-400/35 flex items-center justify-center font-mono text-xs font-semibold text-sky-200">
+            WW
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1 class="text-base sm:text-lg font-semibold text-white tracking-tight">Weather Wallpaper</h1>
+              <span id="sync-status-pill"
+                    class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-xs font-mono bg-white/[0.06] border border-white/[0.1] text-slate-200">
+                <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-sky-400"></span>
+                <span id="sync-status-text">Syncing local weather…</span>
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">liukonen/WeatherWallpaper · Static Windows wallpapers from live weather conditions</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="sync-weather-btn"
+                  class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-950 bg-sky-300 hover:bg-sky-200 transition-colors">
+            Sync My Weather
+          </button>
+          <fieldset class="inline-flex rounded-xl bg-white/[0.05] border border-white/[0.12] p-0.5" aria-label="Temperature units">
+            <button type="button" id="unit-f-btn" data-unit="F"
+                    class="unit-btn px-2.5 py-1.5 rounded-[10px] text-xs font-mono font-medium transition-colors">
+              °F
+            </button>
+            <button type="button" id="unit-c-btn" data-unit="C"
+                    class="unit-btn px-2.5 py-1.5 rounded-[10px] text-xs font-mono font-medium transition-colors">
+              °C
+            </button>
+          </fieldset>
+          <button type="button" id="pause-motion-btn" aria-pressed="false"
+                  class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-100 bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] transition-colors">
+            Pause Motion
+          </button>
+          <a href="#install"
+             class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-200 bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] transition-colors">
+            Install
+          </a>
+        </div>
+      </div>
+
+      <!-- Hero summary -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 pt-1 border-t border-white/[0.07]">
+        <div class="space-y-1 max-w-2xl">
+          <h2 class="text-lg sm:text-xl font-semibold text-white tracking-tight">
+            Weather‑aware desktop wallpapers for Windows
+          </h2>
+          <h3>By Luke Liukonen</h3>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            This tiny tray‑app changes your desktop wallpaper to match the current weather or the time of day. It can show clear, rainy, snowy, or thunderstorm scenes—each with a day and night version—without any animated video loops. The app runs quietly in the system notification area and lets you pick a weather provider, set your location, and toggle temperature units.
+          </p>
+        </div>
+        <span id="unit-meta" class="text-[11px] font-mono text-slate-400 shrink-0">Units: auto</span>
+      </div>
+
+      <!-- 8 scene selector buttons -->
+      <fieldset class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-white/[0.07]" aria-label="Weather scenes">
+        <button type="button" data-scene="clear-day" class="scene-btn px-2.5 py-1.5 rounded-lg text-xs font-mono border transition-colors">clear-day</button>
+        <button type="button" data-scene="clear-night" class="scene-btn px-2.5 py-1.5 rounded-lg text-xs font-mono border transition-colors">clear-night</button>
+        <button type="button" data-scene="rain-day" class="scene-btn px-2.5 py-1.5 rounded-lg text-xs font-mono border transition-colors">rain-day</button>
+        <button type="button" data-scene="rain-night" class="scene-btn px-2.5 py-1.5 rounded-lg text-xs font-mono border transition-colors">rain-night</button>
+        <button type="button" data-scene="snow-day" class="scene-btn px-2.5 py-1.5 rounded-lg text-xs font-mono border transition-colors">snow-day</button>
+        <button type="button" data-scene="snow-night" class="scene-btn px-2.5 py-1.5 rounded-lg text-xs font-mono border transition-colors">snow-night</button>
+        <button type="button" data-scene="thunderstorm-day" class="scene-btn px-2.5 py-1.5 rounded-lg text-xs font-mono border transition-colors">thunderstorm-day</button>
+        <button type="button" data-scene="thunderstorm-night" class="scene-btn px-2.5 py-1.5 rounded-lg text-xs font-mono border transition-colors">thunderstorm-night</button>
+      </fieldset>
+    </header>
+
+    <!-- Windows 11 Desktop Preview Frame -->
+    <section aria-label="Windows 11 Desktop Preview" class="space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 px-1">
+        <span class="font-mono">Windows 11 Preview — Static Wallpaper Surface (no animation inside frame)</span>
+        <span id="preview-meta" class="font-mono text-slate-300">clear-night · fallback</span>
+      </div>
+
+      <div id="win11-preview" class="rounded-2xl overflow-hidden">
+        <div class="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden select-none">
+          <!-- Pure CSS static wallpaper -->
+          <svg id="still-wallpaper" class="absolute inset-0 w-full h-full" aria-label="Static weather wallpaper"></svg>
+
+          <!-- Desktop shortcut icons -->
+          <div class="hidden sm:flex flex-col gap-3 absolute top-6 right-6 text-white/95 text-[11px] font-mono">
+            <div class="flex flex-col items-center gap-1 w-16 px-1.5 py-2 rounded-lg bg-slate-950/35 border border-white/10">
+              <span class="w-6 h-6 rounded bg-sky-400/25 border border-sky-300/40 flex items-center justify-center text-[10px]">PC</span>
+              <span class="truncate w-full text-center">This PC</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 w-16 px-1.5 py-2 rounded-lg bg-slate-950/35 border border-white/10">
+              <span class="w-6 h-6 rounded bg-indigo-400/25 border border-indigo-300/40 flex items-center justify-center text-[10px]">WW</span>
+              <span class="truncate w-full text-center">Weather</span>
+            </div>
+          </div>
+
+<div class="absolute top-4 left-4 sm:top-6 sm:left-6 w-[290px] sm:w-[340px] rounded-md overflow-hidden bg-[#f9f9f9] text-[#1a1a1a] border border-black/25 shadow-2xl font-sans">
+  <!-- Titlebar -->
+  <div class="flex items-center justify-between px-3 py-1.5 bg-[#5a5f66] text-white text-xs">
+    <span class="truncate">WeatherWallpaper — Forecast</span>
+    <span class="text-sm leading-none opacity-90" >×</span>
+  </div>
+
+  <!-- Body -->
+  <div class="px-4 py-3.5 space-y-3">
+    <div class="flex items-center gap-3">
+      <span id="hud-icon-current" class="text-xl leading-none w-6 text-center" >☀</span>
+      <div class="min-w-0">
+        <div class="text-[15px] font-bold leading-tight text-[#111]">Current</div>
+        <div class="text-xs text-[#333] truncate">
+          <span id="hud-condition">Clear Night</span>,
+          <span id="hud-temp">--°</span>
+          <span id="hud-unit-badge" class="hidden">°C</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <span id="hud-icon-today" class="text-xl leading-none w-6 text-center" >☀</span>
+      <div class="min-w-0">
+        <div class="text-[15px] font-bold leading-tight text-[#111]">Today</div>
+        <div class="text-xs text-[#333] truncate">
+          <span id="hud-location">Local clock fallback</span> · <span id="hud-scene">clear-night</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Optional 3rd row matching your screenshot -->
+    <div class="flex items-center gap-3 opacity-65">
+      <span class="text-xl leading-none w-6 text-center" >☀</span>
+      <div class="min-w-0">
+        <div class="text-[15px] font-bold leading-tight text-[#111]">Tomorrow</div>
+        <div class="text-xs text-[#333] truncate">
+          Forecast synced · <span id="hud-time">--:--</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer with classic blue-bordered OK button -->
+    <div class="flex justify-end pt-2 border-t border-black/10">
+      <button type="button" class="px-5 py-1 text-xs text-[#111] bg-[#f3f3f3] border-[1.5px] border-[#0078d4] rounded-[3px]">
+        OK
+      </button>
+    </div>
+  </div>
+</div>
+
+
+          <!-- Bottom Windows 11 taskbar -->         
+<!-- Bottom Windows 11 taskbar -->
+<div class="absolute inset-x-0 bottom-0 h-11 sm:h-12 bg-slate-950/75 border-t border-white/10 backdrop-blur-md px-3 sm:px-4 flex items-center justify-between text-xs text-slate-200">
+  <!-- Empty spacer to keep center icons centered -->
+  <div class="w-16 sm:w-20"></div>
+
+  <!-- Centered taskbar icons -->
+  <div class="flex items-center gap-2 font-mono">
+    <span class="w-4 h-4 rounded bg-sky-400/25 border border-sky-300/40 inline-flex items-center justify-center text-[10px]">W</span>
+    <span class="w-4 h-4 rounded bg-white/10 inline-block"></span>
+    <span class="w-4 h-4 rounded bg-white/10 inline-block"></span>
+  </div>
+
+  <!-- System tray: chevron + WeatherWallpaper icon + clock -->
+  <div class="flex items-center gap-2.5">
+    <span class="text-[10px] text-white/75 leading-none" >⌃</span>
+    <span id="taskbar-dot" title="WeatherWallpaper" class="w-3.5 h-3.5 rounded-[3px] bg-gradient-to-br from-yellow-300 via-sky-400 to-sky-600 border border-white/35 shadow-sm"></span>
+    <div class="text-right font-mono leading-tight">
+      <div id="taskbar-time" class="text-[11px] sm:text-xs text-white">--:--</div>
+      <div id="taskbar-date" class="text-[10px] text-slate-300/80 hidden sm:block">--- --</div>
+    </div>
+  </div>
+</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-card feature row -->
+    <section aria-label="Features" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <article class="glass-panel rounded-2xl p-5 space-y-2">
+        <p class="text-xs font-mono uppercase tracking-wider text-sky-300">01 · Static Wallpapers</p>
+        <h2 class="text-base font-semibold text-white">Multiple Weather &amp; Day/Night Scenes</h2>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          Sets crisp, static Windows 11 wallpapers—no video loops or animated backgrounds—matching common conditions such as clear, rain, snow, or thunderstorm, with day and night variants for each.
+        </p>
+      </article>
+
+      <article class="glass-panel rounded-2xl p-5 space-y-2">
+        <p class="text-xs font-mono uppercase tracking-wider text-sky-300">02 · UI Reality</p>
+        <h2 class="text-base font-semibold text-white">Standard Popup Window</h2>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          Uses a standard popup window rather than true OS-level acrylic or transparent glass, keeping controls predictable and lightweight.
+        </p>
+      </article>
+
+      <article class="glass-panel rounded-2xl p-5 space-y-2">
+        <p class="text-xs font-mono uppercase tracking-wider text-sky-300">03 · Packaging</p>
+        <h2 class="text-base font-semibold text-white">MSI &amp; Chocolatey Ready</h2>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          Distributes via Windows x64 MSI with silent <code class="font-mono text-sky-200">/qn /norestart</code> installs and gated GitHub Actions Chocolatey releases.
+        </p>
+      </article>
+
+      <article class="glass-panel rounded-2xl p-5 space-y-2">
+        <p class="text-xs font-mono uppercase tracking-wider text-sky-300">04 · Themes</p>
+        <h2 class="text-base font-semibold text-white">Standard Zip format</h2>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          Distributes and saves to standard zip format with embeded Yaml based theme file, supporting any image format windows natively supports
+        </p>
+      </article>
+
+            <article class="glass-panel rounded-2xl p-5 space-y-2">
+        <p class="text-xs font-mono uppercase tracking-wider text-sky-300">05 · Modes</p>
+        <h2 class="text-base font-semibold text-white">Weather or Day/Night Only</h2>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          You can have the app track live weather, or keep it simple and switch wallpapers based only on day and night for your location—no weather data needed.
+        </p>
+      </article>
+            <article class="glass-panel rounded-2xl p-5 space-y-2">
+        <p class="text-xs font-mono uppercase tracking-wider text-sky-300">06 · Providers &amp; Units</p>
+        <h2 class="text-base font-semibold text-white">Weather Providers &amp; Units</h2>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          Open‑Meteo is the default provider worldwide, NOAA/Weather.gov is available for U.S. locations, and OpenWeather is optional with an API key. You can also switch between °F and °C.
+        </p>
+      </article>
+    </section>
+
+    <!-- 3-card Install section -->
+    <section id="install" class="space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-semibold text-white tracking-tight">Install</h2>
+          <p class="text-sm text-slate-400">Deploy via Chocolatey, silent MSI command, or direct GitHub release.</p>
+        </div>
+        <output id="copy-status" class="text-xs font-mono text-emerald-300 h-5" aria-live="polite"></output>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <h3 class="text-sm font-semibold text-white">Chocolatey</h3>
+            <p class="text-xs text-slate-400">Package ID <code class="font-mono text-slate-300">weatherwallpaper</code>.</p>
+            <pre class="rounded-xl bg-slate-950/90 border border-white/10 p-3 text-xs font-mono text-sky-200 overflow-x-auto"><code>choco install weatherwallpaper</code></pre>
+          </div>
+          <button type="button" data-copy="choco install weatherwallpaper"
+                  class="copy-btn w-full py-2 rounded-xl text-xs font-medium bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white transition-colors">
+            Copy Command
+          </button>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <h3 class="text-sm font-semibold text-white">Silent MSI</h3>
+            <p class="text-xs text-slate-400">Unattended install without automatic reboot.</p>
+            <pre class="rounded-xl bg-slate-950/90 border border-white/10 p-3 text-xs font-mono text-sky-200 overflow-x-auto"><code>msiexec /i WeatherWallpaper.msi /qn /norestart</code></pre>
+          </div>
+          <button type="button" data-copy="msiexec /i WeatherWallpaper.msi /qn /norestart"
+                  class="copy-btn w-full py-2 rounded-xl text-xs font-medium bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white transition-colors">
+            Copy Command
+          </button>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <h3 class="text-sm font-semibold text-white">GitHub Releases</h3>
+            <p class="text-xs text-slate-400">Download the latest Windows x64 MSI installer.</p>
+            <pre class="rounded-xl bg-slate-950/90 border border-white/10 p-3 text-xs font-mono text-slate-300 overflow-x-auto"><code>github.com/liukonen/WeatherWallpaper/releases</code></pre>
+          </div>
+          <a href="https://github.com/liukonen/WeatherWallpaper/releases" target="_blank" rel="noopener noreferrer"
+             class="w-full py-2 rounded-xl text-xs font-medium text-center bg-sky-400/20 hover:bg-sky-400/30 border border-sky-400/35 text-sky-100 transition-colors">
+            Open Releases
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5-column Specs strip -->
+    <section aria-label="Specifications" class="glass-panel rounded-2xl p-4 sm:p-5">
+      <dl class="grid grid-cols-2 sm:grid-cols-5 gap-4 text-xs">
+        <div>
+          <dt class="text-slate-400 font-mono">Platform</dt>
+          <dd class="text-white font-medium mt-0.5">Windows x64</dd>
+        </div>
+        <div>
+          <dt class="text-slate-400 font-mono">Installer</dt>
+          <dd class="text-white font-medium mt-0.5">MSI</dd>
+        </div>
+        <div>
+          <dt class="text-slate-400 font-mono">Wallpaper Mode</dt>
+          <dd class="text-white font-medium mt-0.5">Static (2 - 16 scenes)</dd>
+        </div>
+        <div>
+          <dt class="text-slate-400 font-mono">License</dt>
+          <dd class="text-white font-medium mt-0.5">Microsoft Public License (Ms-PL)</dd>
+        </div>
+        <div class="col-span-2 sm:col-span-1">
+          <dt class="text-slate-400 font-mono">Repository</dt>
+          <dd class="text-sky-300 font-mono mt-0.5 truncate">
+            <a href="https://github.com/liukonen/WeatherWallpaper" target="_blank" rel="noopener noreferrer" class="hover:underline">
+              liukonen/WeatherWallpaper
+            </a>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Minimal footer -->
+    <footer class="border-t border-white/[0.08] pt-5 pb-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+      <span>Weather Wallpaper · Microsoft Public License (Ms-PL) License</span>
+      <div class="flex items-center gap-4 font-mono">
+        <a href="https://github.com/liukonen/WeatherWallpaper" target="_blank" rel="noopener noreferrer" class="hover:text-slate-200 transition-colors">GitHub</a>
+        <a href="https://community.chocolatey.org/packages/weatherwallpaper" target="_blank" rel="noopener noreferrer" class="hover:text-slate-200 transition-colors">Chocolatey</a>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="index.js"></script>
+</body>
+</html>

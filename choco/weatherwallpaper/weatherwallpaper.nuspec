@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>weatherwallpaper</id>
+    <version>__VERSION__</version>
+    <title>Weather Wallpaper</title>
+    <authors>Luke Liukonen</authors>
+    <owners>liukonen</owners>
+    <projectUrl>https://github.com/liukonen/WeatherWallpaper</projectUrl>
+    <packageSourceUrl>https://github.com/liukonen/WeatherWallpaper/tree/main/choco/weatherwallpaper</packageSourceUrl>
+    <projectSourceUrl>https://github.com/liukonen/WeatherWallpaper</projectSourceUrl>
+    <licenseUrl>https://github.com/liukonen/WeatherWallpaper/blob/main/LICENSE</licenseUrl>
+    <iconUrl>https://raw.githubusercontent.com/liukonen/WeatherWallpaper/main/assets/Martz90-Hex-Weather-2.ico</iconUrl>
+    <bugTrackerUrl>https://github.com/liukonen/WeatherWallpaper/issues</bugTrackerUrl>
+    <releaseNotes>https://github.com/liukonen/WeatherWallpaper/releases/tag/v__VERSION__</releaseNotes>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <description>Dynamic weather wallpaper utility for Windows (MSI installer).</description>
+    <summary>Dynamic weather wallpaper utility for Windows.</summary>
+    <tags>weather wallpaper windows msi</tags>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>

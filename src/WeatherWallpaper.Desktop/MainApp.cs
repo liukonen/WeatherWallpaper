@@ -10,6 +10,7 @@ using WeatherWallpaper.Contracts.Domain;
 using WeatherWallpaper.Core.Services;
 using WeatherWallpaper.Infrastructure.Locations;
 using WeatherWallpaper.Infrastructure.Themes;
+using WeatherWallpaper.Infrastructure.Wallpaper;
 using WeatherWallpaper.Desktop.Presentation.Views;
 
 namespace WeatherWallpaper.Desktop
@@ -29,9 +30,11 @@ namespace WeatherWallpaper.Desktop
         private readonly NotifyIcon _notifyIcon;
         private readonly ContextMenuStrip _contextMenu;
         private readonly Timer _timer;
+        private readonly Timer _wallpaperCheckTimer;
         private readonly Dictionary<string, Icon> _iconCache = new(StringComparer.OrdinalIgnoreCase);
         private readonly List<string> _iconCacheKeys = new List<string>(); // Track keys for eviction
         private const int _iconCacheMaxEntries = 32;
+        private string? _lastAppliedSnapshot;
 
         private void AddToIconCache(string path, Icon icon)
         {
@@ -81,6 +84,9 @@ namespace WeatherWallpaper.Desktop
 
             _timer = new Timer { Interval = 5 * 60 * 1000 };
             _timer.Tick += Timer_Tick;
+
+            _wallpaperCheckTimer = new Timer { Interval = 30 * 1000 };
+            _wallpaperCheckTimer.Tick += WallpaperCheck_Tick;
         }
 
         public void Start()
@@ -88,6 +94,7 @@ namespace WeatherWallpaper.Desktop
             _notifyIcon.Visible = true;
             _ = RefreshWallpaper(showErrors: true);
             _timer.Start();
+            _wallpaperCheckTimer.Start();
         }
 
         private void ContextMenu_Opening(object? sender, System.ComponentModel.CancelEventArgs e)
@@ -381,6 +388,12 @@ namespace WeatherWallpaper.Desktop
                 if (_disposed) return;
                 _lastResult = result;
 
+                // Track the last applied wallpaper snapshot path for verification
+                if (_wallpaper is Win32WallpaperChanger changer)
+                {
+                    _lastAppliedSnapshot = changer.LastAppliedSnapshot;
+                }
+
                 _notifyIcon.Text = result.Mode == WallpaperMode.DayNightOnly
                     ? "WeatherWallpaper - " + result.Slot.Period
                     : Truncate("WeatherWallpaper - " + BuildTrayText(result));
@@ -422,6 +435,25 @@ namespace WeatherWallpaper.Desktop
         }
 
         private void Timer_Tick(object? sender, EventArgs e) => _ = RefreshWallpaper(false);
+        private void WallpaperCheck_Tick(object? sender, EventArgs e)
+        {
+            if (_disposed) return;
+            try
+            {
+                var current = _wallpaper.GetCurrentWallpaper();
+                if (!string.IsNullOrEmpty(_lastAppliedSnapshot) && !string.IsNullOrEmpty(current) &&
+                    !string.Equals(current, _lastAppliedSnapshot, StringComparison.OrdinalIgnoreCase))
+                {
+                    // Wallpaper was changed externally (e.g., after sleep/resume).
+                    // Re-apply the desired wallpaper without forcing a weather refresh.
+                    _ = RefreshWallpaper(false);
+                }
+            }
+            catch
+            {
+                // Ignore check failures; the periodic refresh will still apply the correct wallpaper.
+            }
+        }
         private static string Truncate(string value) => value.Length <= 63 ? value : value.Substring(0, 63);
         private static void ShowError(Exception exception) => MessageBox.Show(exception.Message, "WeatherWallpaper", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
@@ -429,8 +461,8 @@ namespace WeatherWallpaper.Desktop
         {
             try
             {
-                var icon = LoadIcon(GetTrayIconFile(result.Weather?.Condition, result.Slot.Period))
-                    ?? LoadIcon("Clear_day.ico");
+                var iconPath = GetTrayIconFile(result.Weather?.Condition, result.Slot.Period);
+                var icon = LoadIcon(iconPath) ?? LoadIcon("Martz90-Hex-Weather-2.ico");
                 if (icon != null) _notifyIcon.Icon = icon;
             }
             catch
@@ -492,6 +524,8 @@ namespace WeatherWallpaper.Desktop
             _timer.Stop();
             _timer.Tick -= Timer_Tick;
             _timer.Dispose();
+            _wallpaperCheckTimer.Stop();
+            _wallpaperCheckTimer.Dispose();
             _contextMenu.Opening -= ContextMenu_Opening;
             _contextMenu.Dispose();
             _notifyIcon.Visible = false;

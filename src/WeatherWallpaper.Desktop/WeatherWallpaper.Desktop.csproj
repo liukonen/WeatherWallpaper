@@ -20,6 +20,7 @@
   <ItemGroup>
     <Content Include="..\WeatherWallpaper.Infrastructure\Resources\us-zip-code-latitude-and-longitude.csv" Link="Resources\us-zip-code-latitude-and-longitude.csv" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\images\original\Clear_day.ico" Link="Icons\Clear_day.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\Martz90-Hex-Weather-2.ico" Link="Icons\Martz90-Hex-Weather-2.ico" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\images\original\Clear_night.ico" Link="Icons\Clear_night.ico" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\images\original\cloudy.ico" Link="Icons\cloudy.ico" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\images\original\fog.ico" Link="Icons\fog.ico" CopyToOutputDirectory="PreserveNewest" />

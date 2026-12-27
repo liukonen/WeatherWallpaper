@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.ComponentModel;
@@ -20,12 +21,33 @@ namespace WeatherWallpaper.Infrastructure.Wallpaper
         private DateTime _lastSourceWriteUtc;
         private long _lastSourceLength;
         private string? _lastSnapshot;
+        // Cache validated image paths keyed by (path + LastWriteTimeUtc + Length) so the heavy
+        // ThemeImageValidator.Validate() (which loads the image into memory via Image.FromFile)
+        // runs only once per unchanged file.
+        private readonly Dictionary<string, (DateTime LastWrite, long Length)> _validatedImages = new Dictionary<string, (DateTime LastWrite, long Length)>(StringComparer.OrdinalIgnoreCase);
+
+        public string? LastAppliedSnapshot => _lastSnapshot;
 
         public Win32WallpaperChanger(string? snapshotDirectory = null)
         {
             _snapshotDirectory = snapshotDirectory ?? Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "WeatherWallpaper", "WallpaperSnapshots");
+        }
+
+        public string? GetCurrentWallpaper()
+        {
+            try
+            {
+                using var key = Registry.CurrentUser.OpenSubKey(@"Control Panel\Desktop");
+                if (key != null)
+                {
+                    var wallpaper = key.GetValue("Wallpaper");
+                    return wallpaper?.ToString();
+                }
+            }
+            catch { }
+            return null;
         }
 
         public void Apply(string imagePath)
@@ -36,7 +58,7 @@ namespace WeatherWallpaper.Infrastructure.Wallpaper
             var extension = Path.GetExtension(imagePath);
             if (!ZipThemeImporter.AllowedImageExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
                 throw new InvalidDataException("Wallpaper image extension is not supported.");
-            ThemeImageValidator.Validate(imagePath);
+            ValidateImageLightly(imagePath);
 
             Directory.CreateDirectory(_snapshotDirectory);
             var sourceInfo = new FileInfo(imagePath);
@@ -62,6 +84,23 @@ namespace WeatherWallpaper.Infrastructure.Wallpaper
                 throw new Win32Exception(Marshal.GetLastWin32Error(), "Windows rejected the wallpaper change.");
 
             PruneSnapshots(_snapshotDirectory, snapshot, MaximumSnapshotFiles);
+        }
+
+        /// <summary>
+        /// Validates an image path once per unchanged file. Skips re-validation if the file's
+        /// LastWriteTime and Length match a previously validated entry, avoiding repeated
+        /// memory-heavy loads via ThemeImageValidator.Validate().
+        /// </summary>
+        private void ValidateImageLightly(string imagePath)
+        {
+            var info = new FileInfo(imagePath);
+            if (_validatedImages.TryGetValue(imagePath, out var lastValidated))
+            {
+                if (lastValidated.LastWrite == info.LastWriteTimeUtc && lastValidated.Length == info.Length)
+                    return;
+            }
+            ThemeImageValidator.Validate(imagePath);
+            _validatedImages[imagePath] = (info.LastWriteTimeUtc, info.Length);
         }
 
         internal static void PruneSnapshots(string directory, string activeSnapshot, int maximumFiles)

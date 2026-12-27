@@ -1,7 +1,28 @@
 (async () => {
     try {
-        const SCENES = {
-            'clear-day': {
+        /**
+         * Builds a scene object from a compact config so that the repeated
+         * property keys (label, skyTop, …, wallpaper) live in one place instead
+         * of being duplicated on every scene entry. Only the *values* change
+         * per scene.
+         */
+        const createScene = (cfg) => ({
+            label: cfg.label,
+            skyTop: cfg.skyTop,
+            skyMid: cfg.skyMid,
+            skyBottom: cfg.skyBottom,
+            ambientA: cfg.ambientA,
+            ambientB: cfg.ambientB,
+            dot: cfg.dot,
+            isDay: cfg.isDay,
+            precip: cfg.precip,
+            lightning: cfg.lightning,
+            wallpaper: cfg.wallpaper.join(', ')
+        });
+
+        const scenesData = [
+            {
+                key: 'clear-day',
                 label: 'Clear Day',
                 skyTop: '#0369a1',
                 skyMid: '#0ea5e9',
@@ -15,9 +36,10 @@
                 wallpaper: [
                     'radial-gradient(circle at 76% 24%, rgba(254, 249, 195, 0.92) 0%, rgba(251, 191, 36, 0.35) 14%, transparent 34%)',
                     'linear-gradient(180deg, #0369a1 0%, #0ea5e9 56%, #bae6fd 100%)'
-                ].join(', ')
+                ]
             },
-            'clear-night': {
+            {
+                key: 'clear-night',
                 label: 'Clear Night',
                 skyTop: '#050811',
                 skyMid: '#0f172a',
@@ -34,9 +56,10 @@
                     'radial-gradient(1.5px 1.5px at 42% 14%, rgba(255,255,255,0.6), transparent)',
                     'radial-gradient(2px 2px at 63% 28%, rgba(255,255,255,0.65), transparent)',
                     'linear-gradient(180deg, #050811 0%, #0f172a 58%, #1e293b 100%)'
-                ].join(', ')
+                ]
             },
-            'rain-day': {
+            {
+                key: 'rain-day',
                 label: 'Rain Day',
                 skyTop: '#1e293b',
                 skyMid: '#475569',
@@ -50,9 +73,10 @@
                 wallpaper: [
                     'repeating-linear-gradient(104deg, rgba(226,232,240,0.22) 0 1px, transparent 1px 18px)',
                     'linear-gradient(180deg, #1e293b 0%, #475569 58%, #94a3b8 100%)'
-                ].join(', ')
+                ]
             },
-            'rain-night': {
+            {
+                key: 'rain-night',
                 label: 'Rain Night',
                 skyTop: '#070b14',
                 skyMid: '#172033',
@@ -66,9 +90,10 @@
                 wallpaper: [
                     'repeating-linear-gradient(104deg, rgba(186,230,253,0.18) 0 1px, transparent 1px 20px)',
                     'linear-gradient(180deg, #070b14 0%, #172033 58%, #26354d 100%)'
-                ].join(', ')
+                ]
             },
-            'snow-day': {
+            {
+                key: 'snow-day',
                 label: 'Snow Day',
                 skyTop: '#475569',
                 skyMid: '#94a3b8',
@@ -84,9 +109,10 @@
                     'radial-gradient(3px 3px at 56% 42%, rgba(255,255,255,0.75), transparent)',
                     'radial-gradient(2px 2px at 81% 31%, rgba(255,255,255,0.8), transparent)',
                     'linear-gradient(180deg, #475569 0%, #94a3b8 58%, #e2e8f0 100%)'
-                ].join(', ')
+                ]
             },
-            'snow-night': {
+            {
+                key: 'snow-night',
                 label: 'Snow Night',
                 skyTop: '#090f1d',
                 skyMid: '#1e293b',
@@ -101,9 +127,10 @@
                     'radial-gradient(2px 2px at 25% 24%, rgba(248,250,252,0.75), transparent)',
                     'radial-gradient(2.5px 2.5px at 64% 48%, rgba(248,250,252,0.65), transparent)',
                     'linear-gradient(180deg, #090f1d 0%, #1e293b 58%, #334155 100%)'
-                ].join(', ')
+                ]
             },
-            'thunderstorm-day': {
+            {
+                key: 'thunderstorm-day',
                 label: 'Thunderstorm Day',
                 skyTop: '#111827',
                 skyMid: '#334155',
@@ -118,9 +145,10 @@
                     'radial-gradient(circle at 66% 32%, rgba(254, 249, 195, 0.26), transparent 36%)',
                     'repeating-linear-gradient(106deg, rgba(226,232,240,0.2) 0 1px, transparent 1px 16px)',
                     'linear-gradient(180deg, #111827 0%, #334155 60%, #475569 100%)'
-                ].join(', ')
+                ]
             },
-            'thunderstorm-night': {
+            {
+                key: 'thunderstorm-night',
                 label: 'Thunderstorm Night',
                 skyTop: '#04060c',
                 skyMid: '#111827',
@@ -135,9 +163,12 @@
                     'radial-gradient(circle at 70% 28%, rgba(254, 249, 195, 0.2), transparent 32%)',
                     'repeating-linear-gradient(106deg, rgba(186,230,253,0.16) 0 1px, transparent 1px 17px)',
                     'linear-gradient(180deg, #04060c 0%, #111827 60%, #1f2937 100%)'
-                ].join(', ')
+                ]
             }
-        };
+        ];
+
+        const SCENES = {};
+        scenesData.forEach((cfg) => { SCENES[cfg.key] = createScene(cfg); });
 
         const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let motionPaused = Boolean(prefersReduced);

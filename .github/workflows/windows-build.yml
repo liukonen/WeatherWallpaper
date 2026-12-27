@@ -68,7 +68,6 @@ jobs:
 
   publish-chocolatey:
     needs: build-and-release
-    # if: vars.CHOCO_AUTO_PUBLISH == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
     permissions:
       contents: write
@@ -112,14 +111,25 @@ jobs:
             $sha256 = (Get-FileHash $msiPath.FullName -Algorithm SHA256).Hash.ToUpperInvariant()
           }
 
+          $srcDir = "choco\weatherwallpaper"
+          if (-not (Test-Path $srcDir)) { throw "Missing Chocolatey source directory '$srcDir'." }
+
           $pkgDir = "choco-work\pkg"
-          Copy-Item -Recurse -Force "chocolatey\*" $pkgDir
+          New-Item -ItemType Directory -Force -Path $pkgDir | Out-Null
+          Copy-Item -Recurse -Force "$srcDir\*" $pkgDir
+
+          $nuspec = Join-Path $pkgDir "weatherwallpaper.nuspec"
+          (Get-Content $nuspec -Raw) `
+            -replace '__VERSION__', $env:VERSION | Set-Content -NoNewline $nuspec
+
+          $url = "https://github.com/liukonen/WeatherWallpaper/releases/download/$env:TAG/$($msiPath.Name)"
 
           $installScript = Join-Path $pkgDir "tools\chocolateyInstall.ps1"
-          $url = "https://github.com/liukonen/WeatherWallpaper/releases/download/$env:TAG/$($msiPath.Name)"
-          (Get-Content $installScript -Raw) `
-            -replace '__MSI_URL__', $url `
-            -replace '__MSI_SHA256__', $sha256 | Set-Content -NoNewline $installScript
+          if (Test-Path $installScript) {
+            (Get-Content $installScript -Raw) `
+              -replace '__MSI_URL__', $url `
+              -replace '__MSI_SHA256__', $sha256 | Set-Content -NoNewline $installScript
+          }
 
           $verification = Join-Path $pkgDir "tools\VERIFICATION.txt"
           if (Test-Path $verification) {
@@ -147,6 +157,7 @@ jobs:
           VERSION: ${{ steps.ver.outputs.version }}
         run: |
           $nuspec = "choco-work\pkg\weatherwallpaper.nuspec"
+          New-Item -ItemType Directory -Force -Path "choco-work\out" | Out-Null
           choco pack $nuspec --version $env:VERSION --out choco-work\out
           $nupkg = "choco-work\out\weatherwallpaper.$($env:VERSION).nupkg"
           choco push $nupkg --source https://push.chocolatey.org/ --api-key $env:CHOCO_API_KEY

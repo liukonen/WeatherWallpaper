@@ -107,7 +107,7 @@ function cacheGet(key) {
         const raw = localStorage.getItem(key);
         if (!raw) return null;
         return JSON.parse(raw);
-    } catch (_) {
+    } catch (err) {
         // Silently ignore unreadable or missing cache entries
         return null;
     }
@@ -156,7 +156,7 @@ async function getCachedWeather(lat, lon, forceRefresh = false) {
     try {
         const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(rLat)}&longitude=${encodeURIComponent(rLon)}&current=temperature_2m,weather_code,is_day`;
         const data = await fetchJson(url);
-        const cur = data && data.current;
+        const cur = data?.current;
         if (!cur) throw new Error('Missing current weather');
         cacheSet(key, { data: cur, cachedAt: Date.now() });
         return cur;
@@ -215,7 +215,7 @@ function extractRegionFromLocale(locale) {
         // Intl.Locale rejected this locale string - fall through to manual parsing
     }
     const parts = locale.replace('_', '-').split('-');
-    const candidate = parts[parts.length - 1];
+    const candidate = parts.at(-1);
     if (candidate && /^[A-Za-z]{2}$/.test(candidate)) return candidate.toUpperCase();
     return null;
 }

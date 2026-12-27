@@ -377,28 +377,10 @@ namespace WeatherWallpaper.Desktop
             var requestLocation = false;
             try
             {
-                var mode = _settings.GetWallpaperMode();
-                IWeatherProvider? provider = mode == WallpaperMode.DayNightOnly
-                    ? null
-                    : _weatherFactory(_settings.Get(WeatherProviderSetting) ?? "open-meteo");
+                var result = await runRefresh(forceWeatherRefresh);
 
-                var location = new LocationConsentService(_settings, _locations, _locationConsent);
-                var refresh = new WallpaperRefreshService(_settings, provider, _sun, location, _resolver, _wallpaper, _clock);
-                var result = await Task.Run(() => refresh.Refresh(forceWeatherRefresh));
                 if (_disposed) return;
-                _lastResult = result;
-
-                // Track the last applied wallpaper snapshot path for verification
-                if (_wallpaper is Win32WallpaperChanger changer)
-                {
-                    _lastAppliedSnapshot = changer.LastAppliedSnapshot;
-                }
-
-                _notifyIcon.Text = result.Mode == WallpaperMode.DayNightOnly
-                    ? "WeatherWallpaper - " + result.Slot.Period
-                    : Truncate("WeatherWallpaper - " + BuildTrayText(result));
-
-                UpdateTrayIcon(result);
+                ApplyRefreshResult(result);
             }
             catch (InvalidOperationException) when (_settings.GetLocation() == null && showErrors)
             {
@@ -422,6 +404,31 @@ namespace WeatherWallpaper.Desktop
                         await RefreshWallpaper(true);
                 }
             }
+        }
+
+        private async Task<WallpaperRefreshResult> runRefresh(bool forceWeatherRefresh) 
+        {
+            var mode = _settings.GetWallpaperMode();
+            IWeatherProvider? provider = mode == WallpaperMode.DayNightOnly
+                ? null
+                : _weatherFactory(_settings.Get(WeatherProviderSetting) ?? "open-meteo");
+
+            var location = new LocationConsentService(_settings, _locations, _locationConsent);
+            var refresh = new WallpaperRefreshService(_settings, provider, _sun, location, _resolver, _wallpaper, _clock);
+            return await Task.Run(() => refresh.Refresh(forceWeatherRefresh));
+        }
+
+        private void ApplyRefreshResult(WallpaperRefreshResult result)
+        {
+            _lastResult = result;
+            if (_wallpaper is Win32WallpaperChanger changer)
+            {
+                _lastAppliedSnapshot = changer.LastAppliedSnapshot;
+            }
+            _notifyIcon.Text = result.Mode == WallpaperMode.DayNightOnly
+                ? "WeatherWallpaper - " + result.Slot.Period
+                : Truncate("WeatherWallpaper - " + BuildTrayText(result));
+            UpdateTrayIcon(result);
         }
 
         private static string DisplayCondition(WeatherCondition condition)

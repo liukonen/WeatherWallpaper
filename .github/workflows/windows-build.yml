@@ -5,13 +5,11 @@ on:
     tags:
       - 'v*'
       - '[0-9]*'
-
-permissions:
-  contents: write
-
 jobs:
   build-and-release:
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -72,6 +70,8 @@ jobs:
     needs: build-and-release
     # if: vars.CHOCO_AUTO_PUBLISH == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - name: Check out repository
         uses: actions/checkout@v4

@@ -46,7 +46,21 @@ namespace WeatherWallpaper.Infrastructure.Wallpaper
                     return wallpaper?.ToString();
                 }
             }
-            catch { }
+            catch (System.Security.SecurityException ex)
+            {
+                System.Diagnostics.Trace.TraceWarning("Failed to read wallpaper registry key: {0}", ex.Message);
+                return null;
+            }
+            catch (IOException ex)
+            {
+                System.Diagnostics.Trace.TraceWarning("I/O error reading wallpaper registry key: {0}", ex.Message);
+                return null;
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                System.Diagnostics.Trace.TraceWarning("Access denied reading wallpaper registry key: {0}", ex.Message);
+                return null;
+            }
             return null;
         }
 
@@ -94,11 +108,14 @@ namespace WeatherWallpaper.Infrastructure.Wallpaper
         private void ValidateImageLightly(string imagePath)
         {
             var info = new FileInfo(imagePath);
-            if (_validatedImages.TryGetValue(imagePath, out var lastValidated))
+
+            if (_validatedImages.TryGetValue(imagePath, out var lastValidated) &&
+                lastValidated.LastWrite == info.LastWriteTimeUtc &&
+                lastValidated.Length == info.Length)
             {
-                if (lastValidated.LastWrite == info.LastWriteTimeUtc && lastValidated.Length == info.Length)
-                    return;
+                return;
             }
+
             ThemeImageValidator.Validate(imagePath);
             _validatedImages[imagePath] = (info.LastWriteTimeUtc, info.Length);
         }

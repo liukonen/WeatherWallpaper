@@ -16,7 +16,7 @@
 
     <!-- Licensing & branding -->
     <licenseUrl>https://github.com/liukonen/WeatherWallpaper/blob/main/LICENSE</licenseUrl>
-    <iconUrl>https://raw.githubusercontent.com/liukonen/WeatherWallpaper/main/docs/fav.png</iconUrl>
+    <iconUrl>https://cdn.jsdelivr.net/gh/liukonen/WeatherWallpaper@v2.2612.1/docs/fav.png</iconUrl>
     <copyright>Copyright (c) Luke Liukonen</copyright>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
 

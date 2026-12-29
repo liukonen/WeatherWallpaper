@@ -10,23 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"IBM Plex Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace']
-          }
-        }
-      }
-    };
-  </script>
-<link rel="stylesheet" href="index.css" />
+  <link rel="stylesheet" href="tailwind.min.css" />
+ <link rel="stylesheet" href="index.min.css" />
 </head>
 <body class="min-h-screen antialiased selection:bg-sky-400/25 selection:text-sky-100">
   <!-- Full-viewport animated weather backdrop -->
@@ -349,6 +334,6 @@
     </footer>
   </div>
 
-  <script type="module" src="index.js"></script>
+  <script type="module" src="index.min.js"></script>
 </body>
 </html>

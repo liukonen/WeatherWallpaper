@@ -1,0 +1,409 @@
+// =============================================================================
+// Weather Wallpaper — Main Stylesheet (SASS)
+// =============================================================================
+// Import Tailwind CSS
+@tailwind base
+@tailwind components
+@tailwind utilities
+
+// =============================================================================
+// CSS Custom Properties (Design Tokens)
+// =============================================================================
+:root
+  --bg-obsidian: #0f1115
+  --ambient-a: rgba(56, 189, 248, 0.16)
+  --ambient-b: rgba(99, 102, 241, 0.12)
+
+// =============================================================================
+// Base / Reset
+// =============================================================================
+html,
+body
+  @apply bg-[var(--bg-obsidian)] text-slate-100 overflow-x-hidden antialiased
+  scroll-behavior: smooth
+
+body
+  margin: 0
+  line-height: 1.5
+  -webkit-font-smoothing: antialiased
+  -moz-osx-font-smoothing: grayscale
+
+*
+  box-sizing: border-box
+  border-color: #e5e7eb
+
+// Selection styling
+::selection
+  @apply bg-sky-400/25 text-sky-100
+
+// =============================================================================
+// Component Base Classes (Single-class imports for HTML elements)
+// =============================================================================
+
+// Page container - main layout wrapper
+.page-container
+  @apply relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-11 space-y-10
+
+// Glass panel - used for cards, header, specs, etc.
+.glass-panel
+  @apply rounded-2xl
+  background: rgba(18, 22, 31, 0.72)
+  border: 1px solid rgba(255, 255, 255, 0.08)
+  backdrop-filter: blur(14px)
+  -webkit-backdrop-filter: blur(14px)
+
+// Header specific
+.header
+  @apply glass-panel p-4 sm:p-5 space-y-4
+
+.header-top
+  @apply flex flex-col lg:flex-row lg:items-center justify-between gap-4
+
+.header-brand
+  @apply flex flex-wrap items-center gap-3
+
+.header-brand-logo
+  @apply w-9 h-9 rounded-xl bg-sky-400/15 border border-sky-400/35 flex items-center justify-center font-mono text-xs font-semibold text-sky-200
+
+.header-brand-text
+  @apply space-y-0.5
+
+.header-brand-title-row
+  @apply flex flex-wrap items-center gap-2.5
+
+.header-brand-title
+  @apply text-base sm:text-lg font-semibold text-white tracking-tight
+
+.status-pill
+  @apply inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-xs font-mono bg-white/[0.06] border border-white/[0.1] text-slate-200
+
+.status-pill-dot
+  @apply w-2 h-2 rounded-full bg-sky-400
+
+.header-brand-subtitle
+  @apply text-xs text-slate-400 mt-0.5
+
+.header-actions
+  @apply flex flex-wrap items-center gap-2
+
+// Button variants
+.btn
+  @apply px-3.5 py-2 rounded-xl text-xs font-medium transition-colors
+
+.btn-primary
+  @apply btn text-slate-950 bg-sky-300 hover:bg-sky-200
+
+.btn-secondary
+  @apply btn text-slate-100 bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12]
+
+.btn-link
+  @apply btn text-slate-200 bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09]
+
+// Unit toggle
+.unit-toggle
+  @apply inline-flex rounded-xl bg-white/[0.05] border border-white/[0.12] p-0.5
+
+.unit-btn
+  @apply px-2.5 py-1.5 rounded-[10px] text-xs font-mono font-medium transition-colors
+
+.unit-btn-active
+  @apply unit-btn bg-sky-400/25 text-sky-100 border border-sky-400/45 font-semibold
+
+.unit-btn-idle
+  @apply unit-btn text-slate-300 hover:text-white border border-transparent font-medium
+
+// Hero summary
+.hero-summary
+  @apply flex flex-col md:flex-row md:items-end justify-between gap-3 pt-1 border-t border-white/[0.07]
+
+.hero-text
+  @apply space-y-1 max-w-2xl
+
+.hero-title
+  @apply text-lg sm:text-xl font-semibold text-white tracking-tight
+
+.hero-subtitle
+  @apply text-xs sm:text-sm text-slate-300 leading-relaxed
+
+.hero-meta
+  @apply text-[11px] font-mono text-slate-400 shrink-0
+
+// Scene selector
+.scene-selector
+  @apply flex flex-wrap items-center gap-1.5 pt-1 border-t border-white/[0.07]
+
+.scene-btn
+  @apply px-2.5 py-1.5 rounded-lg text-xs font-mono border transition-colors
+
+.scene-btn-active
+  @apply scene-btn bg-sky-400/20 text-sky-100 border-sky-400/45
+
+.scene-btn-idle
+  @apply scene-btn bg-white/[0.04] text-slate-300 border-white/[0.09] hover:bg-white/[0.08]
+
+// =============================================================================
+// Windows 11 Preview Frame
+// =============================================================================
+.preview-frame
+  @apply space-y-2.5
+
+.preview-label
+  @apply flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 px-1
+
+.preview-label-text
+  @apply font-mono
+
+.preview-meta
+  @apply font-mono text-slate-300
+
+.preview-container
+  @apply rounded-2xl overflow-hidden
+  background: #0b0d12
+  border: 1px solid rgba(255, 255, 255, 0.12)
+  box-shadow: 0 28px 70px -18px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.08)
+
+.preview-inner
+  @apply relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden select-none
+
+.wallpaper-svg
+  @apply absolute inset-0 w-full h-full
+  transition: background-image 300ms ease
+  animation: none !important
+
+// Desktop icons
+.desktop-icons
+  @apply hidden sm:flex flex-col gap-3 absolute top-6 right-6 text-white/95 text-[11px] font-mono
+
+.desktop-icon
+  @apply flex flex-col items-center gap-1 w-16 px-1.5 py-2 rounded-lg bg-slate-950/35 border border-white/10
+
+.desktop-icon-badge
+  @apply w-6 h-6 rounded flex items-center justify-center text-[10px]
+
+.desktop-icon-badge-pc
+  @apply desktop-icon-badge bg-sky-400/25 border border-sky-300/40
+
+.desktop-icon-badge-ww
+  @apply desktop-icon-badge bg-indigo-400/25 border border-indigo-300/40
+
+.desktop-icon-label
+  @apply truncate w-full text-center
+
+// Popup window in preview
+.popup-window
+  @apply absolute top-4 left-4 sm:top-6 sm:left-6 w-[290px] sm:w-[340px] rounded-md overflow-hidden bg-[#f9f9f9] text-[#1a1a1a] border border-black/25 shadow-2xl font-sans
+
+.popup-titlebar
+  @apply flex items-center justify-between px-3 py-1.5 bg-[#5a5f66] text-white text-xs
+
+.popup-title
+  @apply truncate
+
+.popup-close
+  @apply text-sm leading-none opacity-90
+  width: 1rem
+  height: 1rem
+  display: inline-block
+
+.popup-body
+  @apply px-4 py-3.5 space-y-3
+
+.popup-row
+  @apply flex items-center gap-3
+
+.popup-icon
+  @apply text-xl leading-none w-6 text-center
+
+.popup-content
+  @apply min-w-0
+
+.popup-label
+  @apply text-[15px] font-bold leading-tight text-[#111]
+
+.popup-detail
+  @apply text-xs text-[#333] truncate
+
+.popup-row-dimmed
+  @apply opacity-65
+
+.popup-footer
+  @apply flex justify-end pt-2 border-t border-black/10
+
+.popup-ok-btn
+  @apply px-5 py-1 text-xs text-[#111] bg-[#f3f3f3] border-[1.5px] border-[#0078d4] rounded-[3px]
+
+// Taskbar
+.taskbar
+  @apply absolute inset-x-0 bottom-0 h-11 sm:h-12 bg-slate-950/75 border-t border-white/10 backdrop-blur-md px-3 sm:px-4 flex items-center justify-between text-xs text-slate-200
+
+.taskbar-spacer
+  @apply w-16 sm:w-20
+
+.taskbar-icons
+  @apply flex items-center gap-2 font-mono
+
+.taskbar-icon
+  @apply w-4 h-4 rounded inline-flex items-center justify-center text-[10px]
+
+.taskbar-icon-start
+  @apply taskbar-icon bg-sky-400/25 border border-sky-300/40
+
+.taskbar-icon-empty
+  @apply taskbar-icon bg-white/10
+
+.taskbar-tray
+  @apply flex items-center gap-2.5
+
+.taskbar-chevron
+  @apply text-[10px] text-white/75 leading-none
+
+.taskbar-app-icon
+  @apply w-3.5 h-3.5 rounded-[3px] bg-gradient-to-br from-yellow-300 via-sky-400 to-sky-600 border border-white/35 shadow-sm
+
+.taskbar-time
+  @apply text-[11px] sm:text-xs text-white font-mono leading-tight
+
+.taskbar-date
+  @apply text-[10px] text-slate-300/80 hidden sm:block font-mono leading-tight
+
+// =============================================================================
+// Feature Cards
+// =============================================================================
+.features-grid
+  @apply grid grid-cols-1 md:grid-cols-3 gap-4
+
+.feature-card
+  @apply glass-panel rounded-2xl p-5 space-y-2
+
+.feature-badge
+  @apply text-xs font-mono uppercase tracking-wider text-sky-300
+
+.feature-title
+  @apply text-base font-semibold text-white
+
+.feature-description
+  @apply text-sm text-slate-300 leading-relaxed
+
+// =============================================================================
+// Install Section
+// =============================================================================
+.install-section
+  @apply space-y-4
+
+.install-header
+  @apply flex flex-wrap items-end justify-between gap-2
+
+.install-title
+  @apply text-xl sm:text-2xl font-semibold text-white tracking-tight
+
+.install-subtitle
+  @apply text-sm text-slate-400
+
+.install-copy-status
+  @apply text-xs font-mono text-emerald-300 h-5
+
+.install-cards
+  @apply grid grid-cols-1 lg:grid-cols-3 gap-4
+
+.install-card
+  @apply glass-panel rounded-2xl p-5 flex flex-col justify-between gap-4
+
+.install-card-header
+  @apply space-y-2
+
+.install-card-title
+  @apply text-sm font-semibold text-white
+
+.install-card-subtitle
+  @apply text-xs text-slate-400
+
+.install-card-code
+  @apply rounded-xl bg-slate-950/90 border border-white/10 p-3 text-xs font-mono text-sky-200 overflow-x-auto
+
+.install-btn
+  @apply copy-btn w-full py-2 rounded-xl text-xs font-medium bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white transition-colors
+
+.install-link
+  @apply w-full py-2 rounded-xl text-xs font-medium text-center bg-sky-400/20 hover:bg-sky-400/30 border border-sky-400/35 text-sky-100 transition-colors
+
+// =============================================================================
+// Specs Section
+// =============================================================================
+.specs-section
+  @apply glass-panel rounded-2xl p-4 sm:p-5
+
+.specs-grid
+  @apply grid grid-cols-2 sm:grid-cols-5 gap-4 text-xs
+
+.spec-item
+  @apply flex flex-col
+
+.spec-label
+  @apply text-slate-400 font-mono
+
+.spec-value
+  @apply text-white font-medium mt-0.5
+
+.spec-value-link
+  @apply text-sky-300 font-mono mt-0.5 truncate hover:underline
+
+// =============================================================================
+// Footer
+// =============================================================================
+.footer
+  @apply border-t border-white/[0.08] pt-5 pb-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400
+
+.footer-links
+  @apply flex items-center gap-4 font-mono
+
+.footer-link
+  @apply hover:text-slate-200 transition-colors
+
+// =============================================================================
+// Background Animation Layers
+// =============================================================================
+#bg-canvas
+  @apply fixed inset-0 w-full h-full pointer-events-none
+  z-index: 0
+  opacity: 0.92
+  transition: opacity 350ms ease
+
+#ambient-glow
+  @apply fixed pointer-events-none
+  z-index: 0
+  inset: -12%
+  filter: blur(36px)
+  background: radial-gradient(circle at 18% 16%, var(--ambient-a), transparent 48%), radial-gradient(circle at 82% 28%, var(--ambient-b), transparent 52%)
+  transition: background 700ms ease, opacity 350ms ease
+
+.motion-paused #bg-canvas
+  opacity: 0.45
+
+// =============================================================================
+// Copy Button (reusable)
+// =============================================================================
+.copy-btn
+  @apply w-full py-2 rounded-xl text-xs font-medium bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white transition-colors
+
+// =============================================================================
+// Code blocks
+// =============================================================================
+code
+  @apply font-mono
+
+pre code
+  @apply text-sky-200
+
+// =============================================================================
+// Utility: Visually hidden
+// =============================================================================
+.sr-only
+  position: absolute
+  width: 1px
+  height: 1px
+  padding: 0
+  margin: -1px
+  overflow: hidden
+  clip: rect(0, 0, 0, 0)
+  white-space: nowrap
+  border: 0

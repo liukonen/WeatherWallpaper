@@ -1,27 +1,26 @@
 # Readme for future me. How to recompile parts of your code
 
-Seting this up since this is as bare bones of a setup as you can get, and I want it that way.
-No Package.json.
-All commands run on demand via `npx` so the site folder stays plain HTML, CSS, and JS.
+Seting this up since this is as bare bones of a setup as you can get, and I want it that way. No Package.json. All commands run on demand via `npx` so the site folder stays plain HTML, CSS, and JS.
 
 ## Minify JS
 
-```bash
-npx -y terser app.js -o app.min.js -c -m
-```
+npx -y terser index.js -o index.min.js -c -m
 
-## Minify CSS
+## Compile SASS to CSS (writes index.css intermediate)
 
-```bash
-npx -y clean-css-cli -o ./index.min.css ./index.css
-```
+npx -y sass assets/scss/index.sass index.css
 
-### Extract Tailwind CSS
+## Minify CSS (includes Tailwind processing; writes index.min.css)
 
-Tailwind 4 seperated the cli from the actual code, so Im stuck with 3 for now, as there is no clean way
-of joining the two without installing a bunch of things. I want this as portable as posible.
+npx -y tailwindcss@3 -c tailwind.config.js -i index.css -o index.min.css --minify
 
-```bash
-npx -y tailwindcss@3 -c ./tailwind.config.js -i ./tailwind.base.css -o ./tailwind.min.css --minify
-```
+## Build pipeline (run in order)
 
+1. npx -y sass assets/scss/index.sass index.css
+2. npx -y tailwindcss@3 -c tailwind.config.js -i index.css -o index.min.css --minify
+
+## Verify build
+
+- Open index.html in a browser — layout should match previous render exactly
+- Confirm index.min.css contains class names like page-container, glass-panel, header, feature-card, taskbar, popup-window, scene-btn
+- Confirm assets/images/*.svg files exist for weather icons and UI elements
